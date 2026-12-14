@@ -1,0 +1,227 @@
+// Leçons « Apprendre » : textes recopiés des mémos de leçon (LECON_PB) ; exemples guidés tirés des leçons et des
+// diapositives (SLIDE_PB) ; « À toi de jouer » : problème de la leçon, puis problèmes de la banque CM2.
+// Balisage : [[donnée]] entourée, __question__ soulignée, **gras** (voir pb/texte.js).
+// Les corrections des cas litigieux (README, cas 1 et 2) sont appliquées.
+//
+// Problème (exemple guidé ou « À toi de jouer ») :
+//   enonce, schema (voir pb/schema.js), calculs [[op, a, b], …] (le résultat est recalculé par le code),
+//   phrase : phrase réponse à compléter ({} = la réponse), rep : réponse attendue, u : unité attendue,
+//   unites : unités proposées à l'élève (sinon l'unité est imposée et écrite dans la phrase),
+//   dire : textes des 4 étapes (facultatif), titres : titres des 4 étapes (facultatif), diapo : diapositive (exemple),
+//   indice, source (provenance, pour l'enseignant),
+//   conv : nombres déduits de l'énoncé (conversion 1 m 82 = 182 cm ; « le quart » = partager en 4).
+
+const SLIDE = ['Je comprends et je code', 'Je modélise', 'Je calcule et je vérifie', 'Je réponds'];
+
+export const LECONS = {
+  0: {
+    mascotte: 'mascotte-00',
+    intro: 'Pour résoudre un problème, je comprends d’abord ce que je cherche avant de choisir la bonne opération et de calculer.',
+    vocabTitre: 'Je comprends',
+    vocab: [['Tout', 'la quantité totale.'], ['Partie', 'une quantité connue.'], ['Inconnue', 'ce que je dois trouver.'], ['Référence', 'la quantité de départ.'], ['Comparé', 'la quantité à comparer.'], ['Écart', 'la différence (plus ou moins).']],
+    retiens: [
+      { titre: 'Partie-tout', lignes: ['On connaît le tout et une partie.', 'On cherche l’autre partie.'], schema: { t: 'pt', tout: { txt: '' }, parts: [{ label: 'Partie connue', txt: '', val: 3 }, { label: 'Partie inconnue', txt: '', val: 2, unknown: true }] },
+        variantes: [{ label: 'Je cherche une partie', schema: { t: 'pt', tout: { txt: '' }, parts: [{ label: 'Partie connue', txt: '', val: 3 }, { label: 'Partie inconnue', txt: '?', val: 2, unknown: true }] } },
+          { label: 'Je cherche le tout', schema: { t: 'pt', tout: { txt: '?', unknown: true }, parts: [{ label: 'Partie connue', txt: '', val: 3 }, { label: 'Partie connue', txt: '', val: 2 }] } }] },
+      { titre: 'Comparaison', lignes: ['On compare deux quantités.', 'On cherche l’écart (la différence).'], schema: { t: 'cmp', a: { label: 'Référence', val: 10, txt: '' }, b: { label: 'Comparé', val: 7, txt: '' }, ecart: { txt: '' } },
+        variantes: [{ label: 'Je cherche l’écart', schema: { t: 'cmp', a: { label: 'Référence', val: 10, txt: '' }, b: { label: 'Comparé', val: 7, txt: '' }, ecart: { txt: '?', unknown: true } } },
+          { label: 'Je cherche la grande quantité', schema: { t: 'cmp', a: { label: 'Référence', val: 10, txt: '?', unknown: true }, b: { label: 'Comparé', val: 7, txt: '' }, ecart: { txt: 'écart connu' } } },
+          { label: 'Je cherche la petite quantité', schema: { t: 'cmp', a: { label: 'Référence', val: 10, txt: '' }, b: { label: 'Comparé', val: 7, txt: '?', unknown: true }, ecart: { txt: 'écart connu' } } }] },
+    ],
+    methode: ['**Je lis** la question.', '**Je fais** le schéma.', '**Je repère** ce que je connais et ce que je cherche.', '**Je choisis** la bonne opération (addition ou soustraction).', '**Je calcule.**', '**Je vérifie** si ma réponse est logique.', '**J’écris** une phrase réponse.'],
+    attention: ['Je ne choisis pas une opération grâce aux mots-clés.', 'Je réponds bien à la question.', 'Je vérifie mes unités (kg, m, €…).'],
+    retenir: 'Pour résoudre un problème, je comprends d’abord ce que je cherche avant de choisir la bonne opération et de calculer.',
+    exemples: [
+      {
+        id: 'l00', chip: 'Partie-tout (leçon)', source: 'Leçon 00, exemple guidé',
+        titres: ['Je fais le schéma', 'Je choisis l’opération', 'Je calcule', 'J’écris la phrase réponse'],
+        enonce: 'Dans une école, il y a [[860 élèves]]. [[423]] sont des filles. __Combien y a-t-il de garçons ?__',
+        schema: { t: 'pt', tout: { txt: '860 élèves' }, parts: [{ label: 'filles', txt: '423', val: 423 }, { label: 'garçons', txt: '?', val: 437, unknown: true }] },
+        schemaAt: 0,
+        dire: [[], ['Je cherche une partie : 860 − 423.'], [], []],
+        calculs: [['sub', '860', '423']], phrase: 'Il y a {} garçons.', rep: '437', u: 'garçons',
+      },
+      {
+        id: 'd00', chip: 'Partie-tout (diapo)', source: 'Diapositive, exercice 00', diapo: '00', titres: SLIDE,
+        enonce: 'Un livreur charge [[1 400 kg]] de sacs de farine et de sucre dans son camion. Les sacs de farine pèsent [[540 kg]] en tout. __Quel est le poids total des sacs de sucre ?__',
+        schema: { t: 'pt', tout: { txt: '1 400 kg' }, parts: [{ label: 'Farine', txt: '540 kg', val: 540 }, { label: 'Sucre', txt: '? kg', val: 860, unknown: true }] },
+        dire: [['J’imagine la scène et je repère ce que je cherche.', '1 400 kg en tout : la farine (540 kg) et le sucre (? kg).'],
+          ['Je connais le tout et une partie. Je cherche l’autre partie.', 'Farine + sucre = tout', '**Pour trouver une partie, je soustrais l’autre partie au tout.**'],
+          ['Je cherche le poids des sacs de sucre : je fais une soustraction.', 'Je vérifie avec l’addition : 540 + 860 = 1 400.', '860 kg est inférieur à 1 400 kg : c’est cohérent.'],
+          ['Je reprends les mots de la question et j’indique l’unité.']],
+        calculs: [['sub', '1400', '540']], phrase: 'Le poids total des sacs de sucre est de {}.', rep: '860', u: 'kg',
+        checklist: ['Une phrase complète', 'Le résultat', 'L’unité : kg'],
+      },
+      {
+        id: 'd05', chip: 'Comparaison (diapo)', source: 'Diapositive, exercice 05', diapo: '05', titres: SLIDE,
+        enonce: 'Mon père mesure [[1 m 82]]. Mon frère mesurait [[1 m 47]] l’année dernière, mais il a grandi, cette année, de [[15 cm]]. __Quelle est **maintenant** leur **différence de taille** ?__',
+        schema: { t: 'cmp', a: { label: 'Père', val: 182, txt: '182 cm' }, b: { label: 'Frère', val: 162, txt: '162 cm' }, ecart: { txt: '? cm' } },
+        dire: [['Je compare la taille de deux personnes : je cherche leur écart.', '**Attention :** je dois d’abord trouver la taille actuelle du frère.'],
+          ['Je représente les deux tailles à partir du même point.', 'Préparation : 1 m 82 = 182 cm ; 1 m 47 = 147 cm.', 'Frère maintenant : 147 + 15 = 162 cm.', 'Petite taille + écart = grande taille'],
+          ['Je calcule d’abord la taille actuelle du frère, puis la différence.', 'L’écart est de 20 cm.', 'Je vérifie : 162 + 20 = 182. Le frère reste plus petit que le père.'],
+          ['Je reprends les mots de la question et je précise l’unité.', '**Mémo :** comparer, c’est chercher ce qui sépare deux quantités.']],
+        conv: ['182', '147'], calculs: [['add', '147', '15'], ['sub', '182', '162']], phrase: 'Maintenant, leur différence de taille est de {}.', rep: '20', u: 'cm',
+      },
+    ],
+    jouer: [
+      {
+        source: 'Banque CM2, période 1, semaine 2',
+        enonce: 'Sami a économisé [[120 €]] en trois mois : [[27 €]] en janvier, [[40 €]] en février. __Combien a-t-il économisé en mars, le troisième mois ?__',
+        indice: 'Je connais le tout (120 €) et deux parties (janvier et février). Je cherche la partie de mars.',
+        schema: { t: 'pt', tout: { txt: '120 €' }, parts: [{ label: 'janvier', txt: '27 €', val: 27 }, { label: 'février', txt: '40 €', val: 40 }, { label: 'mars', txt: '? €', val: 53, unknown: true }] },
+        dire: [['Je connais le tout et deux parties. Je cherche la troisième partie.'], [], ['J’additionne d’abord les parties connues, puis je soustrais leur somme au tout.', 'Je vérifie : 27 + 40 + 53 = 120.'], []],
+        calculs: [['add', '27', '40'], ['sub', '120', '67']], phrase: 'En mars, Sami a économisé {}.', rep: '53', u: '€', unites: ['€', 'centimes'],
+      },
+      {
+        source: 'Banque CM2, période 1, semaine 4',
+        enonce: 'Le Mont Everest culmine à [[8 849 m]] et le Kilimandjaro à [[5 892 m]]. __Combien de mètres le Kilimandjaro mesure-t-il de moins que le Mont Everest ?__',
+        indice: 'Je compare deux hauteurs : je cherche l’écart entre le Mont Everest et le Kilimandjaro.',
+        schema: { t: 'cmp', a: { label: 'Everest', val: 8849, txt: '8 849 m' }, b: { label: 'Kilimandjaro', val: 5892, txt: '5 892 m' }, ecart: { txt: '? m' } },
+        dire: [['Je compare deux quantités : je cherche l’écart.'], [], ['Pour trouver l’écart, je soustrais la petite hauteur à la grande.', 'Je vérifie : 5 892 + 2 957 = 8 849.'], []],
+        calculs: [['sub', '8849', '5892']], phrase: 'Le Kilimandjaro mesure {} de moins que le Mont Everest.', rep: '2957', u: 'm', unites: ['m', 'km', 'cm'],
+      },
+      {
+        source: 'Banque CM2, période 1, semaine 2',
+        enonce: 'Un agriculteur entretient avec soin ses [[288 cerisiers]]. [[Le quart]] des cerisiers, dans un champ très bien exposé, est déjà fleuri. __Combien de cerisiers ne sont pas encore fleuris ?__',
+        indice: 'Je cherche d’abord combien de cerisiers sont fleuris (le quart de 288), puis l’autre partie.',
+        schema: { t: 'pt', tout: { txt: '288 cerisiers' }, parts: [{ label: 'fleuris', txt: '72', val: 72 }, { label: 'pas fleuris', txt: '?', val: 216, unknown: true }] },
+        dire: [['Je connais le tout. Je dois d’abord trouver une partie : le quart des cerisiers.', 'Le quart, c’est 288 partagé en 4.'], [], ['Je calcule le quart, puis je soustrais cette partie au tout.', 'Je vérifie : 72 + 216 = 288.'], []],
+        conv: ['4'], calculs: [['div', '288', '4'], ['sub', '288', '72']], phrase: '{} cerisiers ne sont pas encore fleuris.', rep: '216', u: 'cerisiers',
+      },
+    ],
+  },
+  1: {
+    mascotte: 'mascotte-01',
+    intro: 'On décrit l’évolution d’une quantité qui augmente ou qui diminue. On cherche l’état initial, l’état final ou la transformation.',
+    vocabTitre: 'Vocabulaire',
+    vocab: [['État initial', 'la quantité de départ.'], ['Transformation', 'la variation (augmentation ou diminution).'], ['État final', 'la quantité à l’arrivée.'], ['Augmentation', 'une quantité augmente quand elle devient plus grande.'], ['Diminution', 'une quantité diminue quand elle devient plus petite.']],
+    savoir: ['La quantité change entre le départ et l’arrivée.', 'On connaît toujours deux éléments parmi les trois : état initial, transformation, état final.', 'Pour trouver l’élément inconnu, on utilise une addition ou une soustraction.'],
+    relations: ['État final = État initial + Transformation', 'Transformation = État final − État initial'],
+    retiens: [
+      { titre: 'Transformation', lignes: ['La quantité change entre le départ et l’arrivée.', 'On connaît toujours deux éléments parmi les trois : on cherche le troisième.'], schema: { t: 'tr', etats: [{ txt: '' }, { txt: '' }], transfos: [{ txt: '+ ou −' }] },
+        variantes: [{ label: 'Je cherche l’état final', schema: { t: 'tr', etats: [{ txt: 'connu' }, { txt: '?', unknown: true }], transfos: [{ txt: '+ ou − connu' }] } },
+          { label: 'Je cherche l’état initial', schema: { t: 'tr', etats: [{ txt: '?', unknown: true }, { txt: 'connu' }], transfos: [{ txt: '+ ou − connu' }] } },
+          { label: 'Je cherche la transformation', schema: { t: 'tr', etats: [{ txt: 'connu' }, { txt: 'connu' }], transfos: [{ txt: '?', unknown: true }] } }] },
+    ],
+    methode: ['Je lis attentivement l’énoncé.', 'Je repère : l’état initial (départ), la transformation (augmentation ou diminution), l’état final (arrivée).', 'J’identifie ce qui est connu et ce qui est inconnu.', 'Je choisis l’opération adaptée : addition → augmentation ; soustraction → diminution.', 'Je pose l’opération et j’effectue le calcul.', 'J’écris la réponse en phrase.', 'Je vérifie : ma réponse est-elle logique ?'],
+    competences: ['Je repère les trois éléments : état initial, transformation, état final.', 'Je choisis l’opération adaptée.', 'J’effectue correctement le calcul.', 'J’écris une réponse complète.', 'Je vérifie la cohérence de ma réponse.'],
+    retenir: 'État final = État initial + Transformation. Transformation = État final − État initial. Toujours vérifier que ta réponse est logique !',
+    exemples: [
+      {
+        id: 'l01', chip: 'Gagner des billes (leçon)', source: 'Leçon 01, exemple guidé',
+        titres: ['Je repère', 'Je fais le schéma', 'Je calcule', 'J’écris la réponse'],
+        enonce: 'Léo avait [[48 billes]] dans son sac. Il en gagne [[15]] à la récréation. __Combien de billes a-t-il maintenant ?__',
+        schema: { t: 'tr', etats: [{ txt: '48 billes' }, { txt: '? billes', unknown: true }], transfos: [{ txt: '+ 15 billes' }] },
+        dire: [['État initial : 48 billes. Transformation : il en gagne 15 (augmentation). État final : je le cherche.'], [], ['C’est une augmentation : je fais une addition.'], []],
+        calculs: [['add', '48', '15']], phrase: 'Léo a {} billes maintenant.', rep: '63', u: 'billes',
+      },
+      {
+        id: 'd10', chip: 'Plusieurs transformations (diapo)', source: 'Diapositive, exercice 10', diapo: '10', titres: SLIDE,
+        enonce: 'Yanis a acheté un mixeur de cuisine à [[499 euros]] pour réaliser ses pâtisseries. Quelque temps plus tard, il le complète avec des accessoires qui valent [[129 euros]] mais il utilise un bon d’achat de [[45 euros]]. __Quel est finalement le prix payé par Yanis pour faire sa pâtisserie ?__',
+        schema: { t: 'tr', etats: [{ txt: '499 €', cap: 'DÉPART' }, { txt: '… €', cap: 'AVANT LE BON' }, { txt: '? €', cap: 'PRIX FINAL', unknown: true }], transfos: [{ txt: '+ 129 €', cap: 'accessoires' }, { txt: '− 45 €', cap: 'bon d’achat' }] },
+        dire: [['J’imagine les achats et la réduction.', 'Je cherche le prix finalement payé.'],
+          ['Je représente l’évolution du montant, dans l’ordre de l’histoire.', 'Ajouter les accessoires augmente le montant.', 'Utiliser le bon d’achat diminue le montant à payer.', 'Je repère ce qui change et la place de l’inconnue.'],
+          ['Je fais une addition, puis une soustraction.', 'Je contrôle : 583 + 45 = 628 ; 628 − 129 = 499.', '500 + 130 − 50 = 580 : 583 € est vraisemblable.', '499 € < 583 € < 628 €'],
+          ['Je reprends les mots de la question et j’indique l’unité.', '**Mémo :** je comprends → je schématise → je calcule → je réponds.']],
+        calculs: [['add', '499', '129'], ['sub', '628', '45']], phrase: 'Le prix finalement payé par Yanis pour faire sa pâtisserie est de {}.', rep: '583', u: '€',
+      },
+    ],
+    jouer: [
+      {
+        source: 'Leçon 01, « À toi de jouer »',
+        enonce: 'Dans sa tirelire, Maëlys avait [[72 euros]]. Elle dépense [[28 euros]] pour un jeu. __Combien d’argent lui reste-t-il ?__',
+        indice: 'État initial : 72 euros. La transformation est une diminution (elle dépense 28 euros). Je cherche l’état final.',
+        schema: { t: 'tr', etats: [{ txt: '72 euros' }, { txt: '? euros', unknown: true }], transfos: [{ txt: '− 28 euros' }] },
+        dire: [['Je connais l’état initial et la transformation (une diminution). Je cherche l’état final.'], [], ['C’est une diminution : je fais une soustraction.', 'Je vérifie : 44 + 28 = 72.'], []],
+        calculs: [['sub', '72', '28']], phrase: 'Il reste {} à Maëlys.', rep: '44', u: '€', unites: ['€', 'centimes'],
+      },
+      {
+        source: 'Banque CM2, période 1, semaine 6',
+        enonce: 'Mohamed collectionne des images. Il en avait [[316]]. Il en reçoit de nouvelles, maintenant il en a [[405]]. __Quel est le nombre d’images reçues ?__',
+        indice: 'Je connais l’état initial (316) et l’état final (405). Je cherche la transformation.',
+        schema: { t: 'tr', etats: [{ txt: '316 images' }, { txt: '405 images' }], transfos: [{ txt: '+ ?', unknown: true }] },
+        dire: [['Je connais l’état initial et l’état final. Je cherche la transformation.'], [], ['Transformation = État final − État initial.', 'Je vérifie : 316 + 89 = 405.'], []],
+        calculs: [['sub', '405', '316']], phrase: 'Mohamed a reçu {} images.', rep: '89', u: 'images',
+      },
+      {
+        source: 'Banque CM2, période 2, semaine 4',
+        enonce: '__Quelle quantité de cahiers y avait-il dans l’armoire auparavant ?__ La maîtresse a des cahiers dans son armoire. La directrice lui apporte [[3 cartons de 50 cahiers]]. La maîtresse a maintenant [[219 cahiers]].',
+        indice: 'Je cherche l’état initial. Je calcule d’abord combien de cahiers la directrice apporte.',
+        schema: { t: 'tr', etats: [{ txt: '? cahiers', unknown: true }, { txt: '219 cahiers' }], transfos: [{ txt: '+ 150 cahiers' }] },
+        dire: [['Je cherche l’état initial. La transformation est une augmentation : 3 cartons de 50 cahiers.'], [], ['Je calcule la transformation : 3 × 50 = 150.', 'Pour retrouver l’état initial, j’enlève l’augmentation à l’état final.', 'Je vérifie : 69 + 150 = 219.'], []],
+        calculs: [['mul', '50', '3'], ['sub', '219', '150']], phrase: 'Il y avait {} cahiers dans l’armoire.', rep: '69', u: 'cahiers',
+      },
+    ],
+  },
+  2: {
+    mascotte: 'mascotte-02',
+    intro: 'On partage une quantité en parts égales. On cherche le **nombre de parts**, la **valeur d’une part** ou le **reste**.',
+    vocabTitre: 'Vocabulaire',
+    vocab: [['Part', 'une partie de la quantité partagée.'], ['Nombre de parts', 'le nombre de parts égales.'], ['Valeur d’une part', 'ce que reçoit chaque part.'], ['Reste', 'ce qui reste après le partage.']],
+    savoir: ['On partage une quantité en parts égales.', 'On cherche l’une de ces informations : le nombre de parts, la valeur d’une part, la valeur du reste (s’il y en a un).', 'S’il y a un reste, il est toujours inférieur au diviseur (le nombre de parts, ou la valeur d’une part quand on cherche le nombre de parts).'],
+    relations: ['TOTAL = (NOMBRE DE PARTS × VALEUR D’UNE PART) + RESTE', 'Si reste = 0, alors TOTAL = NOMBRE DE PARTS × VALEUR D’UNE PART.'],
+    retiens: [
+      { titre: 'Schéma de résolution', lignes: ['Le total (quantité à partager) et N parts égales.', 'On cherche le nombre de parts, la valeur d’une part ou le reste.'], schema: { t: 'pa', total: { txt: 'TOTAL (quantité à partager)' }, n: 8, part: { txt: '' } },
+        variantes: [{ label: 'Je cherche la valeur d’une part', schema: { t: 'pa', total: { txt: 'TOTAL connu' }, n: 8, nTxt: 'N connu :', part: { txt: '?', unknown: true } } },
+          { label: 'Je cherche le nombre de parts', schema: { t: 'pa', total: { txt: 'TOTAL connu' }, n: 8, nUnknown: true, groupe: true, part: { txt: 'connue' } } },
+          { label: 'Je cherche le reste', schema: { t: 'pa', total: { txt: 'TOTAL connu' }, n: 8, nTxt: 'N connu :', part: { txt: 'connue' }, reste: { txt: '?', unknown: true } } }] },
+    ],
+    methode: ['Lire attentivement l’énoncé. Repérer : le total, les parts égales et ce que l’on cherche.', 'Identifier ce qui est connu et ce qui est inconnu.', 'Choisir l’opération adaptée : division → partager en parts égales. Vérifier s’il reste des éléments non distribués (reste).', 'Poser l’opération et effectuer le calcul.', 'Écrire la réponse dans une phrase. Indiquer la valeur d’une part, le nombre de parts ou le reste.'],
+    competences: ['Je repère le total, les parts égales et ce que je cherche.', 'Je comprends ce que je cherche.', 'J’utilise la division pour partager en parts égales.', 'Je vérifie s’il y a un reste et sa valeur.', 'J’écris une réponse complète et claire.'],
+    retenir: 'TOTAL = (NOMBRE DE PARTS × VALEUR D’UNE PART) + RESTE. Si reste = 0, alors TOTAL = NOMBRE DE PARTS × VALEUR D’UNE PART. Toujours vérifier que le reste est inférieur au diviseur !',
+    exemples: [
+      {
+        id: 'l02', chip: 'Partage avec reste (leçon)', source: 'Leçon 02, exemple guidé',
+        titres: ['Je repère', 'Je fais le schéma', 'Je calcule', 'J’écris la réponse'],
+        enonce: '[[23 bonbons]] sont répartis équitablement entre [[4 enfants]]. __Combien de bonbons reçoit chaque enfant ? Y a-t-il un reste ?__',
+        schema: { t: 'pa', total: { txt: '23 bonbons' }, n: 4, part: { txt: '?', unknown: true }, reste: { txt: '?', unknown: true } },
+        dire: [['Le total : 23 bonbons. Les parts égales : 4 enfants. Je cherche la valeur d’une part et le reste.'], [], ['Je partage en parts égales : je fais une division.', 'Je vérifie : (4 × 5) + 3 = 23 et 3 < 4.'], ['Il reste 3 bonbons.']],
+        calculs: [['div', '23', '4']], phrase: 'Chaque enfant reçoit {} bonbons.', rep: '5', u: 'bonbons',
+      },
+      {
+        id: 'd20', chip: 'Partager équitablement (diapo)', source: 'Diapositive, exercice 20', diapo: '20', titres: ['Je comprends et je code', 'Je modélise le partage', 'Je calcule et je vérifie', 'Je réponds et j’interprète le reste'],
+        enonce: '[[5 amis]] ont joué ensemble au loto et ont gagné [[5 635 €]]. __Quelle somme revient à chacune de ces personnes ?__',
+        schema: { t: 'pa', total: { txt: '5 635 €' }, n: 5, part: { txt: '? €', unknown: true } },
+        dire: [['On suppose qu’ils partagent équitablement : chacun reçoit la même somme.', 'Total connu : 5 635 €. Nombre de parts connu : 5. Valeur d’une part : ? €'],
+          ['Je représente le total partagé en 5 parts égales.', 'Je connais le nombre de parts et je cherche combien vaut chaque part.', '5 × ? = 5 635'],
+          ['Je divise le total par le nombre de parts.', 'Contrôle : 5 × 1 127 = 5 635 : le reste est 0.', 'Estimation : 5 635 est proche de 5 500 ; 5 500 ÷ 5 = 1 100. 1 127 € par personne est vraisemblable.'],
+          ['**Et s’il reste des objets entiers ?** Je partage 23 jetons entre 5 enfants : 23 = 5 × 4 + 3. Chaque enfant reçoit 4 jetons. Il reste 3 jetons.', 'Total = nombre de parts × part de chacun + reste. Le reste est inférieur au nombre de parts : 3 < 5.', '**Mémo :** reste nul : partage exact. Sinon, j’explique ce que devient le reste selon la situation.']],
+        calculs: [['div', '5635', '5']], phrase: 'La somme qui revient à chacune de ces personnes est de {}.', rep: '1127', u: '€',
+      },
+    ],
+    jouer: [
+      {
+        source: 'Banque CM2, période 2, semaine 1',
+        enonce: 'Un producteur de jus de pommes veut transvaser [[64 litres]] de jus dans des bonbonnes de [[8 litres]] chacune. __Combien de bonbonnes pourra-t-il remplir ?__',
+        indice: 'Je connais le total (64 litres) et la valeur d’une part (8 litres par bonbonne). Je cherche le nombre de parts.',
+        schema: { t: 'pa', total: { txt: '64 litres' }, n: 8, part: { txt: '8 litres' }, nUnknown: true, groupe: true },
+        dire: [['Je connais le total et la valeur d’une part. Je cherche le nombre de parts (de bonbonnes).'], [], ['Je cherche combien de fois 8 litres dans 64 litres : je fais une division.', 'Je vérifie : 8 × 8 = 64, le reste est 0.'], []],
+        calculs: [['div', '64', '8']], phrase: 'Il pourra remplir {} bonbonnes.', rep: '8', u: 'bonbonnes',
+      },
+      {
+        source: 'Banque CM2, période 2, semaine 1',
+        enonce: '__Quel est le nombre de marches par étage ?__ Pour monter [[7 étages]], Sami compte [[119 marches]] d’escalier.',
+        indice: 'Je connais le total (119 marches) et le nombre de parts (7 étages). Je cherche la valeur d’une part.',
+        schema: { t: 'pa', total: { txt: '119 marches' }, n: 7, part: { txt: '?', unknown: true } },
+        dire: [['Je connais le total et le nombre de parts. Je cherche la valeur d’une part.'], [], ['Je partage 119 en 7 parts égales : je fais une division.', 'Je vérifie : 7 × 17 = 119.'], []],
+        calculs: [['div', '119', '7']], phrase: 'Il y a {} marches par étage.', rep: '17', u: 'marches',
+      },
+      {
+        source: 'Banque CM2, période 2, semaine 1',
+        enonce: 'On range [[75 œufs]] dans des boîtes de [[12 œufs]]. __Combien de boîtes seront totalement remplies ?__',
+        indice: 'Je cherche combien de fois 12 œufs dans 75 œufs. Attention : la question porte sur les boîtes **totalement** remplies.',
+        schema: { t: 'pa', total: { txt: '75 œufs' }, n: 6, part: { txt: '12 œufs' }, nUnknown: true, groupe: true, reste: { txt: '?', unknown: true } },
+        dire: [['Je connais le total et la valeur d’une part (12 œufs par boîte). Je cherche le nombre de boîtes pleines.'], [], ['Je fais une division : 75 = (12 × 6) + 3.', 'Le reste (3 œufs) est inférieur à 12 : il ne remplit pas une boîte.'], ['Il reste 3 œufs, qui ne remplissent pas une boîte.']],
+        calculs: [['div', '75', '12']], phrase: '{} boîtes seront totalement remplies.', rep: '6', u: 'boîtes',
+      },
+    ],
+  },
+};
+
+/** Textes génériques des étapes de dessin d'un schéma (exemple guidé, étape « Je modélise »). */
+export const DESSIN = {
+  pt: ['Je trace une barre : c’est le tout.', 'Je partage la barre : une case par partie.', 'J’écris le tout au-dessus et les parties au-dessous.', 'Je hachure la partie que je cherche : c’est l’inconnue.'],
+  cmp: ['Je trace la barre de la grande quantité.', 'Je trace la barre de la petite quantité, à partir du même point.', 'Je repère ce qui dépasse : c’est l’écart.', 'J’indique l’écart à trouver.'],
+  tr: ['J’écris l’état initial (le départ).', 'Je dessine la transformation : une flèche, + ou −.', 'J’écris l’état final (l’arrivée).', 'Je repère la place de l’inconnue.'],
+  pa: ['Je trace une barre : c’est le total à partager.', 'Je dessine les parts égales.', 'J’ajoute le reste s’il y en a un.', 'Je repère l’inconnue.'],
+};

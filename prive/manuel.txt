@@ -1,0 +1,538 @@
+                  SOMMAIRE
+
+
+
+
+○ 00- Problèmes de partie-tout et de comparaison
+○ 01- Problème de transformation
+○ 02- Problèmes de partage avec ou sans reste
+○ 03- Proportionnalité : et mesures, et vitesses, et
+   échelles
+○ 04- Tableaux et diagrammes
+○ 05- Probabilités
+○ 06- Problèmes algébriques
+                  Résolution de problèmes                           0
+                  Problèmes de partie-tout
+                  et de comparaison
+
+
+
+
+Consigne : Code l’énoncé, réalise le schéma, puis résous.
+
+ 00    Un livreur charge 1 400 kg de sacs de farine et de sucre
+       dans son camion. Les sacs de farine pèsent 540 kg en tout.
+       Quel est le poids total des sacs de sucre ?
+01   Pendant les championnats du monde d’haltérophilie, le
+     premier athlète turc a soulevé 1 215 kg et le second 1 112 kg.
+     L’équipe du Portugal a soulevé au total 137 kg de plus. Quel
+     poids total l’équipe portugaise d’haltérophilie a-t-elle
+     soulevé ?
+
+
+02   Pour le Festival du Rire, 969 places de spectacles ont été
+     vendues. Le tiers des places a été vendu au tarif réduit.
+     Combien de places ont été vendues « plein tarif » ?
+
+
+03   Mon père mesure 1m82. Mon frère mesurait 1m47 l’année
+     dernière, mais il a grandi, cette année, de 15 cm. Quelle est
+     maintenant leur différence de taille ?
+
+
+04   Une caravane de chameaux traverse le désert en 3
+     semaines. Elle parcourt 145 km la première semaine et 97
+     km la deuxième semaine. Au bout de 3 semaines, elle a
+     terminé sa traversée et elle a parcouru 445 km. Quelle
+     distance a -t-elle parcourue la dernière semaine ?
+
+
+05
+     La population de Voiron était de 18 911 habitants en 1982. En
+     2015 elle était de 20 529 habitants. Combien d’habitants y
+     avait-il en plus à Voiron en 2015 par rapport à 1982 ?
+
+
+06   Un bâtiment A mesure 258 cm jusqu’au premier étage puis
+     489 cm du premier étage jusqu’au toit. Un bâtiment B mesure
+     3 m jusqu’au premier étage et 5 m du premier étage jusqu’au
+     toit. Quelle est la différence de hauteur entre les deux
+     bâtiments ?
+07   Nina, Sami, Livia et Sandro jouent aux billes. Nina a 40
+     billes, Sami en possède 30. Livia a un nombre de billes
+     égal au quart de celles de Nina. Sandro a un nombre de
+     billes correspondant à la moitié des billes de Sami.
+     Combien ont-ils de billes en tout ?
+
+
+      Au relais d’endurance du collège, l’équipe rouge a
+08    parcouru 9 600 m au total et l’équipe bleue a parcouru 1/3
+      de cette distance en moins. Cherche la distance
+      parcourue par l’équipe bleue.
+
+
+
+09   Lucas démarre son trajet à 7 h 33. Il roule pendant 15 min
+     puis s’arrête 2 min au feu. Il poursuit sa route pendant 16
+     min puis patiente 1 h 17 dans les embouteillages. Enfin, il
+     roule 6 min et se gare. A quelle heure se gare-t-il ?
+                 Résolution de problèmes                            1
+                 Problèmes de
+                 transformation
+
+
+
+
+Consigne : Code l’énoncé, réalise le schéma, puis résous.
+
+ 10    Yanis a acheté un mixeur de cuisine à 499 euros pour
+       réaliser ses pâtisseries. Quelques temps plus tard, il le
+       complète avec des accessoires qui valent 129 euros mais il
+       utilise un bon d’achat de 45 euros. Quel est finalement le
+       prix payé par Yanis pour faire sa pâtisserie ?
+11   Une brebis de 50 kg prend 10 kg pendant sa gestation
+     (grossesse). Elle perd ensuite 1/5 de son poids à la naissance
+     de son agneau. Combien pèse-t-elle juste après la
+     naissance ?
+
+
+12    Il avait 134,45 euros dans sa caisse ce matin, ce soir il
+      compte 1 432 euros et 50 centimes. Calcule la recette du
+      jour du fleuriste.
+
+
+
+13    J’ai parcouru 2 671 km pendant les vacances. Le compteur
+      de la voiture indique maintenant 27 609 km. Précise ce
+      qu’indiquait le compteur de la voiture au moment du
+      départ.
+
+
+     Un train contient 12 wagons. 6 personnes descendent de
+14
+     chaque wagon. Il reste 236 personnes dans le train. Combien
+     y avait-il de personnes au départ ?
+
+
+     Un camion parcourt 817 km le lundi. Le mardi, il double son
+15
+     trajet et le mercredi il parcourt encore 724 km. Quelle distance
+     ce camion a-t-il parcourue les trois premiers jours de la
+     semaine ?
+
+
+16   Un livreur a 543 colis à distribuer dans sa journée. II en
+     distribue 63 entre 8 h et 9 h puis la moitié de ce qui lui restait
+     entre 9 h 00 et midi. Combien de colis lui restera-t-il à
+     distribuer l’après-midi ?
+17   Yanis a ramassé 128 tulipes ce matin. Cet après-midi, il en a
+     ramassé le quadruple. Le quart de la cueillette totale s’est
+     fané. Combien de tulipes peuvent alors être vendues au
+     marché ?
+
+
+18
+     La grand-mère de Fatima lui donne 40 euros et 50 centimes.
+     Maintenant, Fatima a 218,25 € dans sa tirelire. Combien
+     Fatima avait-elle d'argent avant le cadeau de sa
+     grand-mère ?
+
+
+
+19   La bibliothèque municipale comptait 2 785 livres mais on a
+     dû supprimer des livres anciens et abîmés. Il reste
+     maintenant 2 496 livres dans la bibliothèque. Combien de
+     livres ont été supprimés ?
+                Résolution de problèmes                          2
+                Problèmes de partage
+                avec ou sans reste
+
+
+
+
+Consigne : Code l’énoncé, réalise le schéma, puis résous.
+
+ 20     5 amis ont joué ensemble au loto et ont gagné 5 635 €.
+        Quelle somme revient à chacune de ces personnes ?
+21
+     Indique en combien de parts chaque gâteau doit être
+     coupé. Il y a 3 gâteaux à partager entre 15 personnes.
+
+
+
+22   Il y a 154 élèves de 3ème au collège. Le principal veut faire
+     des classes de 22 élèves. Calcule le nombre de classes
+     de 3ème qu’il pourra faire.
+
+
+23   Pour clôturer l’un de ses 6 champs carrés, Samantha achète
+     24 rouleaux de grillage de 50 m chacun. Elle règle la somme
+     de 2 040 €. Quand elle a fini son travail, il lui reste 4
+     rouleaux inutilisés. Quelle est la mesure d’un côté de son
+     champ ?
+
+24   Indique le nombre de boîtes pleines qui ont été
+     remplies. Dans une usine, on a produit 12 560 crayons que
+     l’on emballe par boites de 100.
+
+
+     Alice a acheté 14 mangas. Elle a donné 130 € au vendeur qui
+25
+     lui a rendu 4 €. Combien coûte chaque manga ?
+
+
+
+26   Le grand-père de Sami clôture son champ de 320 m de
+     diamètre. Il a déjà installé 2 rouleaux de 16 m de clôture.
+     Combien de rouleaux doit-il encore utiliser ?
+25
+      Le 25 janvier, le stade affiche complet. 54 496 spectateurs
+      sont présents pour encourager leur équipe préférée. 50 %
+      sont des femmes, 25 % des garçons comme des filles sont
+      blonds, 75 % portent des baskets. Combien y-a-t-il de
+      femmes blondes dans le stade le 25 janvier ?
+
+
+
+28   L’école dépense 1 564 € pour acheter des ramettes de papier
+     A4 et A3 pour la photocopieuse. Les ramettes de papier A3
+     coûtent au total 589 €. Chaque ramette de papier A4 coûte
+     6,50 €. Quel est le nombre de ramettes de papier A4
+     acheté ?
+
+
+
+29
+      Au collège, 8 cuisiniers se chargent de préparer les repas du
+      self pour les 960 élèves qui y déjeunent. Les élèves se
+      répartissent équitablement sur 3 services et mangent par 8
+      sur chaque table. Combien faut-il installer de tables dans
+      cette cantine ?
+                 Résolution de problèmes                           3
+
+                 Problèmes de
+                 proportionnalité :
+                 et mesures, et vitesse, et échelles
+
+
+
+
+Consigne : Code l’énoncé, réalise le schéma, puis résous.
+
+ 30     Lorsque Samantha se rend au Japon, elle échange 20 euros
+        contre 2500 yens. Indique combien de yens elle obtiendra
+        avec 30 euros.
+31   Pour cuisiner un gâteau pour 6, Alice utilise 250 g de farine
+     et 4 œufs. Recherche la quantité nécessaire de chaque
+     ingrédient pour réaliser la recette pour 2 personnes.
+
+
+     Chaque matin, Hugo distribue le courrier à vélo. Lorsqu'il
+32
+     roule à une vitesse régulière, il parcourt 12 km en 1 heure.
+     Aujourd'hui, il a roulé pendant 3 heures. Quelle distance
+     a-t-il parcourue ?
+
+
+33   Sur le plan d'un musée, 1 cm représente 5 m.Sur le plan,
+     la distance entre l'entrée et la salle des dinosaures mesure
+     8 cm.Quelle est la distance réelle entre l'entrée et la
+     salle des dinosaures ?
+
+
+     Dans une usine de 3500 m², 5 machines produisent 1 225
+34
+     boîtes chaque jour. Combien produiraient 7 machines ?
+
+
+     Pendant une sortie sur la rivière, un groupe d'élèves avance
+35
+     à une vitesse régulière de 6 km par heure. La randonnée
+     dure 4 h 30. Quelle distance le groupe parcourt-il
+     pendant cette sortie ?
+
+
+36   Sur une carte de randonnée, 1 cm représente 250 m. Le
+     sentier entre deux refuges mesure 12 cm sur la
+     carte.Quelle est la longueur réelle du sentier ?
+37   Un petit train touristique circule dans une région de
+     montagne. Il roule à une vitesse régulière de 45 km par
+     heure. Le trajet dure 6 heures. Quelle distance le train
+     parcourt-il pendant ce voyage ?
+
+
+
+38   Pour construire une maquette, 1 cm représente 2 m dans
+     la réalité. La façade du château mesure 18 cm sur la
+     maquette. Quelle est la largeur réelle de la façade ?
+
+
+
+
+39   Mamie a acheté un ruban de 5 mètres et elle a payé 11 €.
+     Lucas a acheté 6 mètres du même ruban. Combien va-t-il
+     payer ?
+                  Résolution de problèmes   4
+                  Tableaux et diagrammes
+
+
+
+
+Consigne : Code l’énoncé, puis résous.
+
+ 40     Le club de lecture de l'école a
+        organisé une semaine de prêt
+        de livres. Chaque jour, la
+        bibliothécaire a compté le
+        nombre de livres
+        empruntés.Combien de
+        livres ont été empruntés le
+        jeudi ?
+41   Pour préparer les rencontres
+     sportives, les enseignants
+     ont inscrit les élèves dans
+     différentes activités.Combien
+     d'élèves de CM2
+     participent au handball ?
+
+
+
+
+42   La mairie a installé plusieurs
+     nichoirs dans les parcs de la
+     ville. Combien de nichoirs           ?
+     ont été installés en tout
+     dans le parc des Roses ?         ?
+     Combien de nichoirs à
+     Rouge-Gorges ont été
+     installés dans le parc des
+     Tilleuls ?
+43    Pendant une collecte
+      alimentaire, plusieurs classes
+      ont rapporté des conserves.
+      Combien la classe de CM2
+      a-t-elle rapporté de
+      conserves de légumes en
+      plus que la classe de CE2 ?
+
+
+
+
+44
+     Une jardinerie vend ses
+     plantes par caissettes. Le
+     tableau indique le nombre de
+     fleurs contenues dans
+     chaque caissette. Combien
+     reçoit-elle de géraniums au
+     total ?
+
+
+
+
+45   Les élèves de CM2 ont
+     répondu à un sondage sur
+     leur sport
+     préféré.Combien d'élèves
+     préfèrent le basket ou le
+     handball ?
+46   La cantine présente la
+     répartition des desserts
+     servis pendant une
+     semaine. Quel dessert a
+     été servi le plus souvent ?
+     Combien de fois de plus
+     que les yaourts ?
+
+
+
+
+47   La directrice relève chaque
+     jour la température de la
+     cour pendant une
+     semaine.Quel est l'écart
+     entre la température du
+     lundi et celle du vendredi ?
+
+
+
+
+48   Pour préparer une sortie au zoo, les élèves disposent de ces
+     deux documents. Combien la classe devra-t-elle payer au
+     total ?
+49   Le club de randonnée prépare une sortie. Les élèves
+     disposent d'un tableau indiquant les distances entre les
+     étapes ; d'un diagramme montrant le nombre de participants
+     par groupe. Le pique-nique prévoit une bouteille d'eau
+     pour 2 participants. Combien faudra-t-il prévoir de
+     bouteilles ? Au total, quelle distance sera parcourue ?
+               Résolution de problèmes                              5
+               Problèmes de probabilité
+
+
+
+
+Consigne : Observe, compare et analyse, répond.
+
+50     a. Quel événement   b. Quel événement   c. Classe les
+       est le plus         est le moins        événements du plus
+       probable ?          probable ?          probable au moins
+                                               probable.
+51    a.    b.    c.
+
+
+
+
+52   a.    b.    c.
+
+
+
+
+53   a.    b.    c.
+
+
+
+
+54    a.    b.    c.
+55    a.        b.        c.
+
+
+
+
+56        a.        b.        c.
+
+
+
+
+57   a.        b.        c.
+58   a.        b.        c.
+
+
+
+
+59        a.        b.        c.
+                   Résolution de problèmes                                    6
+                   Problèmes algébriques
+
+
+
+
+Consigne : Lis l’énoncé et réponds.
+
+ 60     À la fête de l'école, chaque ticket coûte 2 €. 5 personnes
+        ont acheté un ticket. On note a le prix d'un ticket. On note b
+        le nombre de personnes. On cherche la somme d'argent
+        gagnée par l'école.
+
+         a. Choisis l’expression algébrique qui convient.
+         a+b=x              ou           a×b=x          ou          a−b=
+         x
+         b. Substitue les lettres par leur valeur.   c. Résous le problème.
+61   Paul possède 18 €. Sa grand-mère lui donne 7 €. On note a
+     l'argent de Paul. On note b l'argent donné. On cherche x, la
+     somme d'argent de Paul.
+
+
+     a. Choisis l’expression algébrique qui convient.
+     a+b=x            ou         a−b=x               ou        a×b=x
+
+     b. Substitue les lettres par leur valeur.   c. Résous le problème
+
+
+
+
+62   Léa possède 32 billes. Hugo en possède 11 de moins. On
+     note a le nombre de billes de Léa. On note b la
+     différence.On cherche x, le nombre de billes de Hugo.
+
+
+     a. Choisis l’expression algébrique qui convient.
+     a+b=x            ou               a−b=x         ou        a×b=x
+
+     b. Substitue les lettres par leur valeur.   c. Résous le problème.
+
+
+
+
+63   48 bonbons sont partagés entre 6 enfants. On note a le
+     nombre de bonbons. On note b le nombre d'enfants. On
+     cherche x, le nombre de bonbons par enfant.
+
+
+     a. Choisis l’expression algébrique qui convient.
+     a×b=x                 ou          a−b=x         ou        a÷b=x
+
+     b. Substitue les lettres par leur valeur.   c. Résous le problème.
+64    Une association possède 185 €. Les parents d'élèves lui
+      donnent 67 €. On note a la somme déjà possédée. On note
+      b la somme donnée. On cherche x, la somme d'argent de
+      l'association.
+
+     a. Choisis l’expression algébrique qui convient.
+     a−b=x                   ou        a+b=x           ou        a×b=x
+
+     b. Substitue les lettres par leur valeur.     c. Résous le problème
+
+
+
+
+65     Une bibliothèque possède 540 livres. 125 livres sont prêtés.
+       On note a le nombre de livres. On note b le nombre de livres
+       prêtés. On cherche x, le nombre de livres encore
+       disponibles.
+
+       a. Choisis l’expression algébrique qui convient.
+       a−b=x            ou               a+b=x           ou        a×b=x
+
+       b. Substitue les lettres par leur valeur.     c. Résous le problème.
+
+
+
+
+66     Une école partage 168 crayons entre 24 élèves.On note a le
+       nombre de crayons. On note b le nombre d'élèves. On
+       cherche x, le nombre de crayons par élève.
+
+
+       a. Choisis l’expression algébrique qui convient.
+
+        a+b=x                 ou         a+b=x           ou        a÷b=x
+
+       b. Substitue les lettres par leur valeur.     c. Résous le problème.
+67      Pour une sortie, chaque élève paie 12 €. Le car coûte 95 €
+        en supplément.28 élèves participent.On note a le prix payé
+        par un élève. On note b le nombre d'élèves. On note c le
+        prix du car. On cherche x, le coût total de la sortie.
+
+        a. Choisis l’expression algébrique qui convient.
+     a×b+c=x          ou         a+b×c=x              ou            a × (b + c) = x
+
+     b. Substitue les lettres par leur valeur.        c. Résous le problème.
+
+
+
+68     Une salle de spectacle possède 36 rangées de 28 places.54
+       places sont réservées aux invités. On note a le nombre de
+       rangées. On note b le nombre de places par rangée. On
+       note c le nombre de places réservées. On cherche x, le
+       nombre de places restantes pour le public.
+
+       a. Choisis l’expression algébrique qui convient.
+       a×b−c=x          ou          a × (b − c) = x            ou     a+b−c=x
+
+       b. Substitue les lettres par leur valeur.           c. Résous le problème.
+
+
+
+69     Dans un tournoi, 18 équipes participent. Chaque équipe
+       dispute 4 matchs. À la fin, 12 matchs sont annulés. On note
+       a le nombre d'équipes. On note b le nombre de matchs par
+       équipe. On note c le nombre de matchs annulés. On
+       cherche x, le nombre de matchs joués.
+
+
+        a. Choisis l’expression algébrique qui convient.
+        a×b−c=x            ou        (a − b) × c = x            ou      a+b−c=x
+
+        b. Substitue les lettres par leur valeur.           c. Résous le problème.
+

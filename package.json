@@ -1,0 +1,15 @@
+{
+  "name": "reso-pb-cm2",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Application web d'entraînement à la résolution de problèmes et à la gestion de données pour le CM2 (schémas pas à pas, mode TNI, espace enseignant).",
+  "scripts": {
+    "test": "node tests/run.mjs && node tests/gen.mjs && node tests/qcm.mjs && node tests/prof.mjs",
+    "start": "npx --yes serve public",
+    "apercu": "node tools/bundle.mjs",
+    "test:navigateur": "python3 tests/e2e.py && python3 tests/e2e_train.py && python3 tests/e2e_classe.py && python3 tests/e2e_qcm.py && python3 tests/e2e_prof.py",
+    "chiffrer": "node tools/chiffrer.mjs",
+    "verifier": "node tools/verifier.mjs"
+  },
+  "license": "UNLICENSED"
+}
