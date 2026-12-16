@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 URL = os.environ.get('URL', 'http://localhost:8765/')
 data = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', """
 import { LECONS } from './public/js/content/lecons.js';
-console.log(JSON.stringify(Object.fromEntries(Object.entries(LECONS).map(([k, C]) => [k, { ex: C.exemples.length, jouer: C.jouer.map((P) => ({ rep: P.rep, u: P.unites ? P.u : null })) }]))));
+console.log(JSON.stringify(Object.fromEntries(Object.entries(LECONS).map(([k, C]) => [k, { ex: C.exemples.length, inter: !!C.interactif, jouer: C.jouer.map((P) => ({ rep: P.rep, u: P.unites ? P.u : null })) }]))));
 """]))
 fails = []
 def check(name, cond):
@@ -33,7 +33,7 @@ with sync_playwright() as p:
         for path in ['reviser', 'entrainer', 'classe', 'prof']:
             pg.goto(URL + '#' + path); pg.wait_for_timeout(150); check(f'{label} : écran #{path}', pg.locator('main h1').count() == 1)
         pg.goto(URL + '#apprendre'); pg.wait_for_selector('.picker')
-        check(f'{label} : Apprendre, 3 leçons ouvertes', pg.locator('.picker a.ncard').count() == 3)
+        check(f'{label} : Apprendre, 7 leçons ouvertes', pg.locator('.picker a.ncard').count() == 7)
         for ch, D in data.items():
             pg.goto(URL + f'#apprendre?n={ch}'); pg.wait_for_selector('.lsteps')
             check(f'{label} {ch} : Je retiens', pg.locator('.vocab dt').count() >= 4 and pg.locator('svg.schema').count() >= 1)
@@ -53,6 +53,21 @@ with sync_playwright() as p:
                 pg.click('#fa'); check(f'{label} {ch} exemple {e} : tout montrer', pg.locator('#frame .cstep').count() == 4)
             pg.click('#next')
             for k, J in enumerate(D['jouer']):
+                if D['inter']:
+                    # résolution pas à pas (schéma à chaque étape) : on répond au hasard jusqu'à la correction
+                    pg.wait_for_selector('#ipb .pbx')
+                    for _ in range(40):
+                        if pg.locator('#nx').count(): break
+                        if pg.locator('#inext').count() and pg.locator('#inext').is_visible(): pg.click('#inext'); continue
+                        for el in pg.locator('#istep input').all(): el.fill('1')
+                        for el in pg.locator('#istep select').all():
+                            opts = el.locator('option').all()
+                            if len(opts) > 1: el.select_option(index=1)
+                        if pg.locator('#istep button.opt[aria-pressed="false"]').count(): pg.locator('#istep button.opt[aria-pressed="false"]').first.click()
+                        pg.click('#iok')
+                    check(f'{label} {ch} problème {k} : correction complète avec schéma', pg.locator('#ipb .sol-wrap .cstep').count() == 4 and pg.locator('#ipb .sol-wrap svg.schema').count() >= 1)
+                    nooverflow(f'{ch} jouer {k}')
+                    pg.click('#nx'); continue
                 pg.wait_for_selector('#rep')
                 if k == 0:  # deux essais faux → indice puis correction
                     pg.fill('#rep', '999999');

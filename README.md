@@ -11,14 +11,46 @@ Application 100 % statique, sans compte et sans envoi de données. Polices (Andi
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Squelette, accueil, hub, Apprendre des chapitres 0 à 2 | ✅ livrée (aperçu, zip) |
+| 1 bis | Apprendre des chapitres 3 à 6 ; schéma obligatoire dans tous les chapitres | ✅ livrée (aperçu, zip) |
 | 2 | Générateurs de problèmes (un fichier par chapitre, 3 niveaux) et S'entraîner | ✅ livrée (aperçu, zip) |
 | 3 | Banques enrichies (entraînement à volonté) + En classe (TNI) | ✅ livrée (aperçu, zip) |
 | 4 | Réviser + QCM (40 par chapitre, dont tâches de codage) + QCM au TNI | ✅ livrée (aperçu, zip) |
-| 5 | Espace enseignant (chapitres 0 à 2 ✅, puis 3 à 6) | 🟡 chapitres 0 à 2 livrés (aperçu, zip) |
-| 6 | BEX recto verso | à venir |
+| 5 | Espace enseignant (70 exercices du manuel, chapitres 0 à 6) | ✅ livrée (aperçu, zip) |
+| 6 | BEX recto verso (70 exercices, 140 pages) | ✅ livrée (aperçu, zip, PDF d'exemple) |
 | 7 | Déploiement (GitHub `juliecarnis-web/reso-pb-cm2` + Vercel) | à venir |
 
-## Ce qui marche à l'étape 5 (nouveau) — espace enseignant, chapitres 0 à 2
+## Ce qui marche maintenant (nouveau) — schéma obligatoire partout, Apprendre 3 à 6
+**Le schéma fait partie de la résolution, dans tous les chapitres** (correction, TNI, BEX recto « Mon schéma », verso du cahier, S'entraîner, En classe, Apprendre) :
+- **Gestion de données (ch. 4)** : schéma du document SCHEMA — DONNÉES (le document) → INFORMATIONS UTILES → VALEUR CHERCHÉE (hachurée). Dessiné en largeur dans les exercices du manuel et au TNI.
+- **Probabilités (ch. 5)** : schéma du document SCHEMA — SITUATION (le sac, la roue ou les cartes, dessinés) → ÉVÉNEMENTS → probabilité de chacun (« 4 sur 9 ») → COMPARAISON ET ANALYSE (hachurée : le classement). Exercices 51 à 59 : un schéma par situation a, b, c, en bandes l'une sous l'autre.
+- **Algèbre (ch. 6)** : **schéma proposé par Claude** (votre document SCHEMA n'en contient pas), d'après l'exemple guidé de la leçon 06 : LES LETTRES (a = 2 € : le prix d'un ticket…) → a. EXPRESSION → b. REMPLACEMENT → c. CALCUL DE x (hachuré). Il répond aux questions a, b, c du manuel.
+- S'entraîner et En classe : les problèmes générés des chapitres 5 et 6 ont aussi leur schéma (correction, et affiché après l'étape « J'observe et je compte » ou « Je remplace les lettres ») ; ceux du chapitre 4 l'avaient déjà.
+
+**Apprendre, chapitres 3 à 6** (les 7 leçons sont ouvertes), textes recopiés des mémos LECON_PB :
+- **03** : vocabulaire, ce que je dois savoir (relation a × d = b × c), tableau de proportionnalité (variantes mesures, vitesse, échelle), méthode en 5 étapes, compétences ; exemples guidés : la voiture de la leçon (120 km en 2 h → 5 h) et Samantha (diapositive 30) ; À toi de jouer : 3 problèmes de la banque CM2 (riz, plants de fleurs, voiture en un quart d'heure).
+- **04** : mon outil, démarche en 5 étapes, schéma de gestion de données ; exemples : le sondage des sports de la leçon et les livres du jeudi (diapositive 40) ; À toi de jouer, résolu pas à pas comme dans S'entraîner : compléter le tableau (leçon), puis 2 questions sur le même diagramme.
+- **05** : vocabulaire (probable, équiprobable, possible, impossible, certain), repères, procédure Observer – Comparer – Justifier, schéma des probabilités ; exemples : les billes de la leçon et une roue ; À toi de jouer : l'exercice 50 de la leçon, une roue, un bocal à classer.
+- **06** : vocabulaire (a, b, x, expressions), Choisir – Remplacer – Calculer, schéma algébrique ; exemples : les tickets de la leçon et une sortie à 3 lettres ; À toi de jouer : 3 problèmes (× ; − ; + puis −).
+
+## Ce qui marche à l'étape 6 (fin) — espace enseignant et BEX, chapitres 3 à 6
+Les 70 exercices du manuel sont dans l'espace enseignant (projection TNI, fiche, BEX), avec leur correction (À valider).
+- **Chapitre 3** (30 à 39) : tableau de proportionnalité (flèches ÷ / ×), calculs posés, phrase réponse.
+- **Chapitre 4** (40 à 49) : le document du manuel (image recadrée du PDF, chiffrée dans le coffre), sans schéma (consigne du manuel : « Code l'énoncé, puis résous ») ; correction : je comprends et je code / je prélève les informations utiles / je calcule et je vérifie / je réponds. Additions de plusieurs nombres posées en une fois.
+- **Chapitre 5** (50 à 59) : les images du manuel avec « a. b. c. » au-dessus des situations ; correction : j'observe (je compte) / je compare / je justifie (« x chances sur n ») / je réponds.
+- **Chapitre 6** (60 à 69) : les trois questions du manuel (choisir l'expression, substituer, résoudre) ; correction : l'expression et pourquoi, la substitution, le calcul (posé à partir de 64), la phrase réponse.
+- **TNI** : un exercice avec document s'affiche énoncé + document à gauche, correction en une colonne à droite ; aucun défilement sur les 70 exercices (testé en 1920 × 1080).
+- **BEX recto** : le document le plus grand possible sans dépasser 150 ppp (jamais flou), à droite (documents hauts) ou en haut (documents larges) ; texte ≥ 14 pt ; cadres « Mes calculs », « Ma phrase réponse » (ch. 4) ou « Mes réponses » (ch. 5 et 6) s'il reste de la place.
+- **BEX verso** : ch. 3 = tableau + calculs posés + phrase ; ch. 4 = calculs posés + phrase (deux réponses pour 42, 46, 49) ; ch. 5 = une ligne par situation (comparaison, le plus et le moins probable) ; ch. 6 = « a. expression », « b. substitution », calculs posés, « c. x = … », phrase. Les 70 versos tiennent (zooms ×1 à ×3,5).
+
+## Ce qui marche à l'étape 6 — BEX, chapitres 0 à 2
+Espace enseignant → « Préparer le PDF » → **Banque d'exercices (BEX) : A4 paysage, correction au verso**. Imprimer en recto verso, retournement sur le bord court.
+- **Recto** : un exercice par feuille, consigne et énoncé le plus gros possible (jamais sous 14 pt), cadres « Mon schéma », « Mes calculs », « Ma phrase réponse » dans la place qui reste (option).
+- **Verso** = ce que l'élève écrit dans son cahier, en cursive Playwrite FR Moderne bleue sur Seyès dessiné en SVG : titre rouge souligné « Problèmes : {titre de la leçon} ({n°}) » (« Gestion de données : … » au chapitre 4), le schéma (légendes en cursive), les calculs posés un chiffre par carreau (même rendu que Calcul posé CM2), les calculs en ligne s'il y en a, la phrase réponse.
+- **Zoom adaptatif** ×4 → ×1 : chaque verso au plus grand zoom qui tient ; jamais sous ×1 (taille réelle du cahier). Les 30 versos tiennent (zooms de ×1 à ×2,5). Si un verso ne tenait pas, un message le signale et propose un texte plus court.
+- Écriture posée sur les lignes du Seyès (0,2 mm au-dessus) ; jamais de coupure dans un nombre ni entre un nombre et son unité.
+- Champ `cahier` (prive/exercices.mjs) quand la correction écrite diffère : 09 (durées), 24 (12 560 = 125 × 100 + 60), 28 (975 ÷ 6,50 = 9 750 ÷ 65).
+
+## Ce qui marche à l'étape 5 — espace enseignant, chapitres 0 à 2
 Lien discret « 🔒 Espace enseignant » en bas de chaque page (`#prof`), mot de passe, « Rester connectée sur cet ordinateur », bouton « Verrouiller ».
 - **Le manuel complet** (PDF) : ouvrir dans un nouvel onglet ou télécharger.
 - **Les 30 exercices des chapitres 0 à 2** (00 à 29), recopiés du manuel, chacun avec sa correction complète : énoncé codé, schéma, calcul(s) posé(s), phrase réponse (même présentation que dans l'appli). Les chapitres 3 à 6 (exercices 30 à 69) arrivent ensuite.
@@ -122,10 +154,13 @@ public/                      site publié (Vercel : Output Directory = public, p
   js/pb/train.js             S'entraîner : réglages, série, chrono, bilan, rejouer les erreurs
   js/prof.js                 espace enseignant : connexion, sélection, TNI, PDF
   js/coffre.js               déchiffrement dans le navigateur (AES-GCM, PBKDF2)
+  js/pb/verso.js             verso des BEX : cahier en cursive sur Seyès (schéma, calculs posés, phrase)
+  js/pose/seyes.js           Seyès et calculs posés en cursive (repris de Calcul posé CM2)
   js/pb/loupe.js             loupe : agrandir un schéma avant de choisir
   tools/chiffrer.mjs         npm run chiffrer : prive/ → public/prof/ (chiffré)
   tools/verifier.mjs         npm run verifier
   prive/exercices.mjs        exercices du manuel + corrections (privé, chiffré)
+  prive/img/                 documents des chapitres 4 et 5 recadrés du manuel (privés, chiffrés dans le coffre)
   js/pb/reviser.js           Réviser : QCM, « À retenir », bilan
   js/pb/qcmtni.js            En classe · QCM au TNI
   js/content/qcm-textes.js   QCM rédigés (vocabulaire, méthode) + mots-clés des leçons
@@ -142,21 +177,25 @@ tools/bundle.mjs             aperçu en un seul fichier (dist/apercu.html)
 
 ## Tests (tout vert)
 ```
-npm test                       # 772 tests des leçons + générateurs : 10 000 problèmes par chapitre et par niveau
+npm test                       # 1 606 tests des 7 leçons (schéma dans chaque problème) + générateurs : 10 000 problèmes par chapitre et par niveau (schéma obligatoire aux ch. 4 à 6)
                                # (210 000 problèmes, 3,4 millions de vérifications)
 python3 -m http.server -d public 8765 &   # puis :
-python3 tests/e2e.py           # Playwright : accueil, les 3 leçons en entier (toutes les images de tous les exemples,
-                               # tous les problèmes), ordinateur + mobile 375 px sans débordement, 0 erreur JS
+python3 tests/e2e.py           # Playwright : accueil, les 7 leçons en entier (toutes les images de tous les exemples,
+                               # tous les problèmes, résolus pas à pas aux leçons 04 à 06), ordinateur + mobile 375 px sans débordement, 0 erreur JS
 python3 tests/e2e_train.py     # Playwright : S'entraîner, 7 chapitres × 3 niveaux résolus en entier étape par étape,
                                # parcours avec erreurs (2 essais, corrections), rejouer les erreurs, réponse seule + chrono,
                                # niveau automatique, mobile, 0 erreur JS
 node tests/qcm.mjs             # banque de QCM : 280 questions, ~2 300 vérifications (réponses de codage recalculées)
 python3 tests/e2e_qcm.py       # Playwright : Réviser (parcours juste et faux, bilan, filtres), QCM au TNI : les 280
                                # questions avec leur réponse, sans défilement, texte ≥ 16 px ; mobile ; 0 erreur JS
-MDP=… node tests/prof.mjs      # espace enseignant : 30 exercices, fidélité au manuel (prive/manuel.txt, écarts voulus
+MDP=… node tests/prof.mjs      # espace enseignant : 70 exercices, fidélité au manuel (prive/manuel.txt, écarts voulus
                                # listés), calculs recalculés, sélections, .gitignore, coffre illisible sans mot de passe
+node tests/bex.mjs             # BEX : 70 versos complets (titre, schéma du bon type à chaque chapitre, calculs, phrase), tiennent de ×4 à ×1,
+                               # écriture posée sur les lignes (≤ 0,3 mm)
+MDP=… python3 tests/e2e_bex.py # Playwright : 140 pages A4 paysage, recto ≥ 14 pt sans débordement, documents ≥ 150 ppp,
+                               # versos en cursive, zoom ≥ ×1, vrai PDF de 140 pages ; 0 erreur JS
 MDP=… python3 tests/e2e_prof.py  # Playwright : mauvais puis bon mot de passe, sélections, manuel, TNI étape par étape,
-                               # aucun défilement sur les 30 exercices (avec correction), impression sans correction,
+                               # aucun défilement sur les 70 exercices (avec correction), impression sans correction,
                                # verrouillage, 0 erreur JS
 python3 tests/e2e_classe.py    # Playwright : En classe, réglages et différenciation, carte interactive, raccourcis,
                                # récapitulatif ; TNI 1920 × 1080 : 7 chapitres × 3 niveaux × 3 graines, énoncé ET
@@ -210,6 +249,34 @@ Les choix proposés sont **appliqués** en attendant votre réponse.
 41. Billes et secteurs : la première lettre de la couleur est écrite dans chaque bille (R, B, V, J) pour compter sans se tromper et pour les élèves daltoniens. *(appliqué)*
 42. Tableaux des documents en HTML (et non en image) pour rester lisibles au TNI et sur téléphone. *(appliqué)*
 
+**Nouveaux (étape 6, fin : chapitres 3 à 6 de l'espace enseignant et des BEX)** — corrections rédigées par Claude, toutes « À valider »
+64. Documents des chapitres 4 et 5 : **images recadrées du manuel** (fidèles, nettes à 150 ppp) au lieu des dessins SVG prévus (remplace les cas 26 et 29) ; le badge du numéro (« 50 », « 46 »…) est masqué ; « a. », « b. », « c. » ajoutés au-dessus des trois situations. Autre option : redessiner en SVG.
+65. Cas 18, 21, 22, 23, 24, 31, 32 **appliqués** : 31 pour **3** personnes (125 g, 2 œufs) ; 40 « + 20 » → « + 40 » sur l'image (deux endroits), 110 livres ; 41 total CM2 « 75 » → « 84 » sur l'image, handball = 24 ; 43 tableau rendu cohérent sur l'image (CM1 186 → 184 ; légumes 343 → 339 ; fruits 271 → 284 ; total 795 → 804), réponse 22 ; 46 « 28 de plus que les yaourts » ; 66 choix « a + b, a × b, a ÷ b » ; 69 fléchettes : « Dans un concours de fléchettes, 18 joueurs participent. Chaque joueur lance 4 fléchettes. À la fin, 12 fléchettes sont tombées hors de la cible… » (60 fléchettes dans la cible).
+66. 42 : les deux réponses du tableau (39 et 11) sont remplacées par « ? » sur l'image (le manuel les donnait).
+67. 45 : réponse 42 (24 + 18) ; le document de l'image indique 110 élèves (cohérent avec les barres).
+68. 53 (dés) : événement « obtenir au moins un 6 » (remplace « nombre pair », cas 28) ; c (3 dés) > b (2 dés) > a (1 dé). Autre option : retirer l'exercice.
+69. 54 (cartes) : événements = couleur de la carte tirée (rouge, verte, noire) ; a : rouge 2, verte 1, noire 1 ; b : verte 2, rouge 1 ; c : noire 2, rouge 1 (remplace « tirer un cœur », cas 28).
+70. 51 à 59 : « Pour chaque situation a, b et c : » ajouté ; les trois questions numérotées 1, 2, 3 (pour ne pas les confondre avec les situations a, b, c).
+71. Effectifs comptés sur les images : 55 a 15 R 4 V 4 B 2 J, b 14 B 5 V 3 R 2 J, c 8 V 7 R 5 B 5 J ; 56 a 9 R 5 B 1 V, b 8 J 5 B 2 V, c 8 V 3 R 2 B ; 57 roues de **13** secteurs égaux, une couleur à 4 et trois à 3 (a vert, b bleu, c vert) ; 59 a 8 R 5 V 3 B, b 6 R 5 B 5 V, c 12 V 3 B 2 R. 58 (bonbons qui se cachent) : comparaison sans nombres (« beaucoup de rouges, quelques verts, peu de jaunes »).
+72. Chapitre 4 : pas de schéma (consigne du manuel « Code l'énoncé, puis résous ») ; au TNI, l'étape 2 est « Je prélève les informations utiles ».
+73. Chapitre 3 : 30 par la moitié (10 € → 1 250 yens, puis 20 € + 10 €) ; 34 et 39 par l'unité ; 35 : 4 h 30 = 4 h + 30 min (24 + 3 = 27 km) ; 36 : 3 000 m, soit 3 km.
+74. Verso du chapitre 6 : « a. expression », « b. substitution », les calculs posés (64 à 69), « c. x = … », la phrase réponse. Verso du chapitre 5 : une ligne par situation ; le classement est la comparaison écrite (4 vertes > 2 rouges…).
+75. BEX recto du chapitre 5 : l'image prend la place ; les cadres « Mon schéma » et « Mes réponses » n'apparaissent que s'il reste de la place.
+
+**Nouveaux (schéma obligatoire, Apprendre 3 à 6)**
+76. **Schéma algébrique (ch. 6) inventé par Claude** à partir de l'exemple guidé de la leçon 06 (votre document SCHEMA n'en a pas). Autre option : me décrire le schéma que vous utilisez en classe.
+77. Ch. 4 : schéma en largeur (DONNÉES → INFORMATIONS UTILES → VALEUR CHERCHÉE) dans les exercices du manuel et Apprendre ; S'entraîner garde la version en hauteur du document SCHEMA. Les informations utiles sont résumées (« Lun. 90 · mar. 110… »).
+78. Ch. 5, exercices 51 à 59 : trois schémas en bandes (un par situation). 53 (dés) et 58 (bonbons) : probabilités écrites « la plus grande / intermédiaire / la plus petite » (pas de comptage possible).
+79. Ch. 6 au verso : le schéma remplace les lignes « a. expression » et « b. substitution » (elles sont dans le schéma, numérotées a, b, c) ; puis les calculs posés, « x = … » et la phrase réponse.
+80. TNI de l'espace enseignant : quand la correction est affichée, le document passe en vignette à droite de l'énoncé (la loupe ou Z pour l'agrandir).
+81. Apprendre 03 : dans l'exemple guidé de la leçon, « Temps (€) » corrigé en « Temps (h) ». Méthode des probabilités : les 3 étapes de la leçon complétées par « Compter » et « Répondre » (la méthode affiche au moins 5 lignes).
+82. Apprendre 04 à 06, rédigés par Claude : 2e exemple guidé des leçons 05 (roue) et 06 (sortie à 3 lettres) ; À toi de jouer 2 et 3 des leçons 04 et 05, et les 3 de la leçon 06.
+
+**Nouveaux (étape 6 : BEX)**
+61. Titre du verso : « Problèmes : Les problèmes de parties-tout et de comparaison (00) » (titre de la leçon tel quel, comme demandé) ; il passe souvent sur deux lignes. Autre option, plus courte : « Problèmes : parties-tout et comparaison (00) ».
+62. Au verso, le schéma garde ses couleurs (accolades orange, inconnue hachurée), légendes en cursive ; l'énoncé codé n'est pas recopié (il se code sur le recto).
+63. Soustractions posées par « cassage » (comme dans Calcul posé CM2).
+
 **Nouveaux (étape 5 : exercices du manuel, chapitres 0 à 2)** — corrections rédigées par Claude, toutes « À valider »
 53. 09 (horaires) : corrigé avec une durée totale (1 h 56 min), schéma de transformation « départ → durée → arrivée », sans calcul posé (calcul en heures et minutes). Autre option : étape par étape (7 h 48, 7 h 50, 8 h 06, 9 h 23, 9 h 29), donnée aussi en vérification.
 54. 01, 06, 08 : schéma de comparaison final, la première étape (partie-tout ou fraction) est écrite au-dessus du schéma.
@@ -235,6 +302,8 @@ Les choix proposés sont **appliqués** en attendant votre réponse.
 47. Températures : pas de températures négatives (hors programme CM2) ; la classe de neige va de 0 à 12 °C. *(appliqué)*
 
 ## À valider (rédigé par Claude, absent des sources)
+- **Schéma partout / Apprendre 3 à 6** : le schéma algébrique (cas 76) ; les schémas de gestion de données des exercices 40 à 49 (informations utiles résumées) ; les leçons 03 à 06 hors textes des mémos (explications des étapes des exemples guidés, 2e exemple des leçons 05 et 06, « À toi de jouer » rédigés, indices) ; les textes de dessin des schémas pro, gd, prob et alg.
+- **Étape 6 (fin)** : les corrections des exercices 30 à 69 (tableaux de proportionnalité, informations utiles, comparaisons de probabilités, expressions algébriques), les intitulés courts, les textes de remplacement (« alt ») des images, et les nombres corrigés sur les images 40, 41, 43.
 - **Étape 5** : les corrections des 30 exercices du manuel (chapitres 0 à 2) : schémas, calculs, explications, phrases réponses (`prive/exercices.mjs`), et les intitulés courts de chaque exercice (« Partie-tout : une partie »…).
 - **Étape 4** : les 280 questions de QCM — formulations, distracteurs et explications « À retenir » (`content/qcm-textes.js` pour le vocabulaire et la méthode ; les questions de codage sont fabriquées par `content/qcm.js`).
 - **Étape 3** : les nouveaux contextes des générateurs (inspirés de vos banques, nombres inventés) ; les textes des réglages et des touches d'En classe.
@@ -245,6 +314,22 @@ Les choix proposés sont **appliqués** en attendant votre réponse.
 - « À toi de jouer » : choix des problèmes de la banque, indices, phrases réponses, explications des corrections.
 - Titres des étapes des exemples de la leçon 01 et 02 (« Je repère / Je fais le schéma / Je calcule / J'écris la réponse »), tirés de « Ma méthode ».
 - Schéma de transformation : chaîne « état initial → transformation → état final » des diapositives, utilisée aussi pour l'exemple de la leçon 01 (la leçon dessine une barre).
+
+## Points à contrôler par vous (schéma partout, Apprendre 3 à 6)
+1. Le schéma algébrique (cas 76) : le gardez-vous ?
+2. Apprendre 3 à 6 : Je retiens, Ma méthode, les exemples guidés pas à pas, les À toi de jouer.
+3. Un verso de chaque chapitre 4, 5, 6 dans `BEX-tous-les-exercices.pdf` (pages 82, 104, 118, 134).
+
+## Points à contrôler par vous (étape 6, fin)
+1. Le PDF d'exemple `BEX-tous-les-exercices.pdf` (140 pages) : surtout les rectos avec document (40 à 59) et les versos 30 à 69.
+2. Les images corrigées 40, 41, 43 (nombres refaits à l'identique) et 42 (réponses masquées).
+3. Au TNI, un exercice de chaque chapitre 3 à 6 (Espace étape par étape).
+4. Cas 64 à 75.
+
+## Points à contrôler par vous (étape 6)
+1. Le PDF d'exemple `BEX-chapitres-0-a-2.pdf` (60 pages) : lisibilité du recto, rendu du verso (cursive, Seyès, schéma, calculs posés).
+2. Une impression réelle recto verso (bord court) : le verso tombe-t-il bien derrière son recto ?
+3. Cas 61 à 63.
 
 ## Points à contrôler par vous (étape 5)
 1. Espace enseignant (aperçu, mot de passe de test) : connexion, manuel, sélection « 00, 13, 25 », « 20-25 », « ch1 ».

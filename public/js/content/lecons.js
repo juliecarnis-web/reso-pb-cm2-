@@ -13,6 +13,36 @@
 
 const SLIDE = ['Je comprends et je code', 'Je modélise', 'Je calcule et je vérifie', 'Je réponds'];
 
+// ── Documents et fabriques des leçons 04 à 06 (problèmes interactifs, comme dans S'entraîner) ──
+const SPORTS = { type: 'bar', titre: 'Nombre d’élèves', sous: 'Le sport préféré des élèves de CM2', axe: 'Élèves', cats: [['Football', 35], ['Basket', 25], ['Handball', 20], ['Tennis de table', 15], ['Badminton', 15], ['Natation', 10]].map(([label, v]) => ({ label, v })), pas: 5, max: 40 };
+const NOMS = { rouge: ['rouge', 'rouges'], bleu: ['bleu', 'bleus'], vert: ['vert', 'verts'], jaune: ['jaune', 'jaunes'] };
+const NOMSF = { rouge: ['rouge', 'rouges'], bleu: ['bleue', 'bleues'], vert: ['verte', 'vertes'], jaune: ['jaune', 'jaunes'] };
+/** Problème de probabilités interactif : compter, puis choisir. */
+function PROB({ source, objet, genre, D, comptes, ordre, roue, enonce, q, options, bonne, indice, reponse }) {
+  const A = genre === 'f' ? NOMSF : NOMS, tot = comptes.reduce((a, x) => a + x[1], 0), tri = [...comptes].sort((x, y) => y[1] - x[1]);
+  const sg = objet === 'secteurs' ? 'secteur' : objet.replace(/s$/, '');
+  const nb = (c, k) => `${k} ${k > 1 ? `${objet} ${A[c][1]}` : `${sg} ${A[c][0]}`}`;
+  return {
+    source, enonce, indice, objet, genre, ch: 5, etapes: ['compter', 'choix'], calculs: [], u: '',
+    docs: [roue ? { type: 'roue', secteurs: roue } : { type: 'urne', ordre }], comptes: comptes.map(([c, n]) => ({ c, n })),
+    choix: { q, options, bonne },
+    schema: { t: 'prob', situation: { titre: D, ...(roue ? { roue, txt: `${tot} secteurs égaux` } : { pions: comptes.map(([c, n]) => ({ c, n })) }) }, evenements: tri.map(([c, n]) => ({ txt: objet === 'secteurs' ? A[c][0] : `${sg} ${A[c][0]}`, proba: `${n} sur ${tot}` })), comparaison: { txt: tri.map(([c], k) => `${k ? ' > ' : ''}${A[c][0]}`).join(''), unknown: true } },
+    corr: [['J’observe', [`Il y a ${tot} ${objet} : ${comptes.map(([c, n]) => nb(c, n)).join(', ')}.`]], ['Je compare', [tri.map(([c, n]) => nb(c, n)).join(' > '), '§SCHEMA§']], ['Je justifie', tri.map(([c, n]) => `${objet === 'secteurs' ? `Le ${A[c][0]}` : `${genre === 'f' ? 'Une' : 'Un'} ${sg} ${A[c][0]}`} a ${n} chance${n > 1 ? 's' : ''} sur ${tot}.`)], ['Je réponds', [reponse]]],
+  };
+}
+/** Problème algébrique interactif : choisir l'expression, remplacer, calculer, répondre. */
+function ALG({ source, enonce, options, bonne, lettres, calculs, phrase, rep, u }) {
+  const e = options[bonne], L = Object.entries(lettres), sub = e.replace(/[abc]/g, (l) => lettres[l][0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+  return {
+    source, enonce, ch: 6, etapes: ['expression', 'remplacer', 'calcul', 'phrase'], calculs, phrase, rep, u,
+    choix: { q: 'Choisis l’expression algébrique qui convient.', options, bonne }, expression: e, lettres: L.map(([l, [v]]) => ({ l, v })),
+    indice: 'Je repère ce que représente chaque lettre, puis l’opération qui relie les nombres.',
+    schema: { t: 'alg', ligne: true, numeros: true, lettres: L.map(([l, [v, sens]]) => ({ l, v, sens })), expression: e, remplacement: sub, x: { txt: `x = ${rep}`, unknown: true } },
+    corr: [['Je choisis', [`L’expression qui convient : **${e}**.`]], ['Je remplace', [L.map(([l, [v]]) => `${l} = ${v}`).join(' ; '), sub, '§SCHEMA§']], ['Je calcule', ['§CALC§', `x = ${rep}`]], ['Je réponds', ['§PHRASE§']]],
+  };
+}
+
+
 export const LECONS = {
   0: {
     mascotte: 'mascotte-00',
@@ -216,6 +246,227 @@ export const LECONS = {
       },
     ],
   },
+  // ───────────── Leçon 03 : proportionnalité ─────────────
+  3: {
+    mascotte: 'mascotte-03',
+    intro: 'Deux grandeurs sont **proportionnelles** quand elles sont liées par un **même coefficient** : si l’une est multipliée par un nombre, l’autre est multipliée par le même nombre.',
+    vocabTitre: 'Vocabulaire',
+    vocab: [['Grandeur', 'ce que l’on mesure ou ce que l’on calcule.'], ['Coefficient', 'le nombre par lequel on multiplie.'], ['Mesures', 'prix, masse, distance, temps…'], ['Vitesse', 'distance parcourue en une unité de temps.'], ['Échelle', 'rapport entre une longueur sur le plan et la longueur réelle.']],
+    savoir: ['Si la grandeur A est multipliée par un nombre **k**, la grandeur B est aussi multipliée par **k**.', 'Le coefficient **k** permet de passer de la situation 1 à la situation 2.', '**Astuce :** on peut utiliser un coefficient multiplicateur, le retour à l’unité ou le produit en croix.'],
+    relations: ['Relation : a × d = b × c', 'avec a et b pour la grandeur A, c et d pour la grandeur B.'],
+    retiens: [
+      { titre: 'Tableau de proportionnalité', lignes: ['Une grandeur par ligne ; chaque colonne est une situation.', 'Je cherche la valeur manquante d : je passe d’une colonne à l’autre avec le même coefficient.'],
+        schema: { t: 'pro', rows: ['Grandeur A', 'Grandeur B'], cols: [[{ txt: 'a' }, { txt: 'c' }], [{ txt: 'b' }, { txt: 'd', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× k' }] },
+        variantes: [
+          { label: 'Mesures', schema: { t: 'pro', rows: ['Prix (€)', 'Yens (¥)'], cols: [[{ txt: '20' }, { txt: '2 500' }], [{ txt: '30' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× 1,5' }] } },
+          { label: 'Vitesse', schema: { t: 'pro', rows: ['Durée (h)', 'Distance (km)'], cols: [[{ txt: '1' }, { txt: '80' }], [{ txt: '3' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× 3' }] } },
+          { label: 'Échelle', schema: { t: 'pro', rows: ['Plan (cm)', 'Réalité (m)'], cols: [[{ txt: '1' }, { txt: '200' }], [{ txt: '5' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× 5' }] } }] },
+    ],
+    methode: ['**Lire attentivement l’énoncé.** Repérer les deux grandeurs et ce que l’on cherche.', '**Vérifier que les grandeurs sont proportionnelles.** Chercher le coefficient qui permet de passer de la situation 1 à la situation 2.', '**Compléter le tableau de proportionnalité.** Utiliser le coefficient multiplicateur, le retour à l’unité ou le produit en croix (a × d = b × c).', '**Effectuer le calcul.** Calculer la valeur manquante.', '**Écrire la réponse.** Répondre par une phrase complète avec l’unité.'],
+    attention: ['Toujours vérifier les unités et que les grandeurs sont bien proportionnelles !', 'Une vitesse qui change ne permet pas d’utiliser cette méthode.'],
+    competences: ['Je repère les deux grandeurs et ce que je cherche.', 'Je vérifie qu’il y a une situation de proportionnalité.', 'J’utilise un coefficient multiplicateur, le retour à l’unité ou un produit en croix.', 'Je réalise un tableau de proportionnalité.', 'J’effectue le calcul correctement.', 'J’écris une réponse complète avec l’unité.'],
+    retenir: 'a × d = b × c, avec a et b pour une grandeur, c et d pour l’autre.',
+    exemples: [
+      {
+        id: 'l03', chip: 'Vitesse (leçon)', source: 'Leçon 03, exemple guidé',
+        titres: ['Je repère les deux grandeurs', 'Je fais le tableau', 'Je calcule', 'Je réponds'],
+        enonce: 'Une voiture parcourt [[120 km en 2 h]]. __Combien de kilomètres parcourt-elle en 5 h, à la même vitesse ?__',
+        schema: { t: 'pro', rows: ['Temps (h)', 'Distance (km)'], cols: [[{ txt: '2' }, { txt: '120' }], [{ txt: '5' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× 2,5' }] },
+        dire: [['Les deux grandeurs : le temps (en heures) et la distance (en km).', 'À la même vitesse, elles sont proportionnelles.'], ['Pour passer de 2 h à 5 h, je multiplie par 2,5 (2 × 2,5 = 5).', 'Je multiplie la distance par le même coefficient.'], ['Je calcule la valeur manquante.', 'Je vérifie : 300 km en 5 h, c’est 60 km par heure, comme 120 km en 2 h.'], ['Je réponds par une phrase complète avec l’unité.']],
+        conv: ['2,5'], calculs: [['mul', '120', '2,5']], phrase: 'La voiture parcourt {} en 5 h.', rep: '300', u: 'km',
+      },
+      {
+        id: 'd30', chip: 'Mesures (diapo)', source: 'Diapositive, exercice 30', diapo: '30', titres: ['Je comprends et je code', 'Je modélise', 'Je calcule et je vérifie', 'Je réponds et je réutilise'],
+        enonce: 'Lorsque Samantha se rend au Japon, elle échange [[20 euros]] contre [[2 500 yens]]. __Indique combien de yens elle obtiendra__ avec [[30 euros]].',
+        schema: { t: 'pro', rows: ['Euros (€)', 'Yens (¥)'], cols: [[{ txt: '20' }, { txt: '2 500' }], [{ txt: '1' }, { txt: '125' }], [{ txt: '30' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '÷ 20' }, { de: 1, a: 2, txt: '× 30' }] },
+        dire: [['J’imagine l’échange. Je repère les deux grandeurs, leurs unités et l’inconnue.', '20 € ↔ 2 500 yens ; 30 € ↔ ? yens.', 'On suppose le même taux de change, sans frais.'], ['Je construis un tableau de proportionnalité. Chaque colonne associe deux quantités correspondantes.', 'Je fais la même opération sur les deux lignes.'], ['Je passe par l’unité : pour 1 €, 2 500 ÷ 20 = 125 yens. Pour 30 € : 125 × 30.', 'Autre chemin : 30 = 20 + 10 ; 10 € → 1 250 yens ; 2 500 + 1 250 = 3 750.', 'C’est vraisemblable : 30 € est entre 20 € et 40 €, donc le résultat est entre 2 500 et 5 000 yens.'], ['Je reprends les mots de la question et j’écris le résultat avec son unité.']],
+        calculs: [['div', '2500', '20'], ['mul', '125', '30']], phrase: 'Avec 30 euros, Samantha obtiendra {} yens.', rep: '3750', u: 'yens',
+      },
+    ],
+    jouer: [
+      {
+        source: 'Banque CM2, période 2, semaine 3',
+        enonce: '[[4 paquets]] de riz pèsent [[2 kilos]]. __Cherche la masse de 8 paquets.__',
+        indice: 'Le nombre de paquets et la masse sont proportionnels. 8 paquets, c’est 2 fois 4 paquets.',
+        schema: { t: 'pro', rows: ['Paquets', 'Masse (kg)'], cols: [[{ txt: '4' }, { txt: '2' }], [{ txt: '8' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× 2' }] },
+        dire: [['Les deux grandeurs : le nombre de paquets et la masse.'], [], ['8 paquets, c’est 2 fois 4 paquets : je multiplie la masse par 2.', 'Je vérifie : 1 paquet pèse 0,5 kg ; 8 × 0,5 = 4.'], []],
+        conv: ['2'], calculs: [['mul', '2', '2']], phrase: '8 paquets de riz pèsent {}.', rep: '4', u: 'kg', unites: ['kg', 'g'],
+      },
+      {
+        source: 'Banque CM2, période 3, semaine 4',
+        enonce: 'Alice achète [[3 plants]] de fleurs. Elle paye [[2,40 €]]. Yanis achète [[15 plants]] de ces mêmes fleurs. __Combien va-t-il payer ?__',
+        indice: 'Le nombre de plants et le prix sont proportionnels. Par combien faut-il multiplier 3 pour obtenir 15 ?',
+        schema: { t: 'pro', rows: ['Plants', 'Prix (€)'], cols: [[{ txt: '3' }, { txt: '2,40' }], [{ txt: '15' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '× 5' }] },
+        dire: [['Les deux grandeurs : le nombre de plants et le prix payé.'], [], ['15 plants, c’est 5 fois 3 plants : je multiplie le prix par 5.', 'Je vérifie : 1 plant coûte 0,80 € ; 15 × 0,80 = 12.'], []],
+        conv: ['5'], calculs: [['mul', '2,4', '5']], phrase: 'Yanis va payer {}.', rep: '12', u: '€',
+      },
+      {
+        source: 'Banque CM2, période 3, semaine 4',
+        enonce: 'Une voiture roule à vitesse constante. Elle parcourt [[80 km en une heure]]. __Quelle distance parcourt-elle en un quart d’heure ?__',
+        indice: 'Un quart d’heure, c’est une heure partagée en 4.',
+        schema: { t: 'pro', rows: ['Durée', 'Distance (km)'], cols: [[{ txt: '1 h' }, { txt: '80' }], [{ txt: '¼ h' }, { txt: '?', unknown: true }]], fleches: [{ de: 0, a: 1, txt: '÷ 4' }] },
+        dire: [['Vitesse constante : la durée et la distance sont proportionnelles.'], [], ['Un quart d’heure, c’est 4 fois moins qu’une heure : je divise la distance par 4.', 'Je vérifie : 20 × 4 = 80.'], []],
+        conv: ['4'], calculs: [['div', '80', '4']], phrase: 'En un quart d’heure, elle parcourt {}.', rep: '20', u: 'km', unites: ['km', 'm'],
+      },
+    ],
+  },
+  // ───────────── Leçon 04 : tableaux et diagrammes ─────────────
+  4: {
+    mascotte: 'mascotte-04', interactif: true,
+    intro: 'Un tableau ou un diagramme donne des informations. Pour résoudre le problème, il faut d’abord retrouver les bonnes données, puis effectuer le calcul demandé.',
+    vocabTitre: 'Mon outil',
+    vocab: [['Tableau', 'des lignes et des colonnes : je croise la bonne ligne et la bonne colonne.'], ['Diagramme', 'des barres : je lis leur hauteur avec les graduations.'], ['Données', 'toutes les informations du document.'], ['Données utiles', 'celles qui servent à répondre à la question.'], ['Valeur recherchée', 'ce que je cherche.']],
+    savoir: ['Je repère les données.', 'Je choisis les données vraiment utiles.', 'Je calcule la réponse.', 'J’écris une phrase réponse.', '**Toutes les informations du document ne sont pas toujours utiles.**'],
+    retiens: [
+      { titre: 'Schéma de gestion de données', lignes: ['Je lis un tableau ou un graphique pour retrouver une information.', 'Données → informations utiles → valeur recherchée.'],
+        schema: { t: 'gd', doc: 'Tableau – Graphique – Diagramme', infos: ['Information utile 1', 'Information utile 2', 'Information utile 3'], valeur: { txt: 'Valeur recherchée', unknown: true } } },
+    ],
+    demarche: ['Je comprends et je code', 'Je modélise la recherche', 'Je calcule et je vérifie', 'Je réponds et je contrôle la lecture'],
+    methode: ['**Observer le document.** Lire le titre, les colonnes, les axes et la légende.', '**Repérer les données utiles.** Souligner ou entourer les informations importantes.', '**Choisir le calcul.** Addition, soustraction, multiplication, division.', '**Effectuer le calcul.** Vérifier qu’il répond bien à la question.', '**Rédiger la réponse.** Utiliser l’unité demandée.'],
+    attention: ['Toujours vérifier que ta réponse a du sens !', 'Sur un diagramme, je lis la hauteur des barres avec les graduations.', 'Si deux informations se contredisent, je le signale avant de conclure.'],
+    retenir: 'Un tableau ou un diagramme donne des informations. Il faut repérer les bonnes données et utiliser le bon calcul pour répondre à la question.',
+    exemples: [
+      {
+        id: 'l04', chip: 'Diagramme (leçon)', source: 'Leçon 04, exemple guidé',
+        titres: ['J’observe le diagramme', 'Je repère les données utiles', 'Je choisis le calcul et je vérifie', 'Je rédige la réponse'],
+        docs: [SPORTS],
+        enonce: 'Au total, [[120 élèves]] de CM2 ont répondu au sondage. __Quel est le sport préféré des élèves de CM2 ?__',
+        schema: { t: 'gd', ligne: true, doc: 'Diagramme : nombre d’élèves', infos: ['Football 35 · Basket 25 · Handball 20', 'Tennis de table 15 · Badminton 15 · Natation 10'], valeur: { txt: 'Sport préféré : ?', unknown: true } },
+        dire: [['Je lis le titre, les axes et la légende du diagramme.'], ['Je relève la valeur de chaque barre. La plus haute barre est celle du football.'], ['Ici, je n’ai pas besoin de calculer : je compare les hauteurs.', 'Je vérifie : 35 + 25 + 20 + 15 + 15 + 10 = 120 élèves.'], ['Je rédige la réponse avec les mots de la question.']],
+        calculs: [], lecture: true, phrase: 'Le sport préféré des élèves de CM2 est le football, avec {} élèves.', rep: '35', u: 'élèves',
+      },
+      {
+        id: 'd40', chip: 'Tableau (diapo)', source: 'Diapositive, exercice 40', diapo: '40', titres: ['Je comprends et je code', 'Je modélise la recherche', 'Je calcule et je vérifie', 'Je réponds et je contrôle la lecture'],
+        docs: [{ type: 'table', titre: 'Livres empruntés', entetes: ['Jour', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Total'], lignes: [['Livres', 90, 110, 130, '?', 70, 510]] }],
+        enonce: 'Le club de lecture de l’école a organisé une semaine de prêt de livres. Chaque jour, la bibliothécaire a compté le nombre de livres empruntés. Autre information : le jeudi, [[40 livres de plus]] que le vendredi. __Combien de livres ont été empruntés le jeudi ?__',
+        schema: { t: 'gd', ligne: true, doc: 'Tableau des livres empruntés', infos: ['Total : 510 livres', 'Lun. 90 · mar. 110 · mer. 130 · ven. 70', 'Jeudi : 40 de plus que vendredi'], valeur: { txt: 'Livres du jeudi : ?', unknown: true } },
+        dire: [['Je lis le titre, les en-têtes et les unités. Je repère ce que je cherche : les livres du jeudi.'], ['Je sélectionne les données utiles et je représente ce que je cherche.', 'Livres du jeudi = total − autres jours.', 'Je peux aussi comparer : jeudi = vendredi + 40.'], ['J’effectue les opérations jusqu’au résultat, puis je contrôle avec l’autre information.', 'Vérification avec l’autre méthode : 70 + 40 = 110.', 'Les deux méthodes donnent 110 : les données sont cohérentes.'], ['Je reprends les mots de la question et j’indique l’unité.']],
+        conv: ['90', '110', '130', '70', '510'], calculs: [['add', '90', '110', '130', '70'], ['sub', '510', '400']], phrase: 'Le jeudi, {} livres ont été empruntés.', rep: '110', u: 'livres',
+      },
+    ],
+    jouer: [
+      {
+        source: 'Leçon 04, à toi de jouer', docs: [SPORTS], etapes: ['tableau', 'phrase'],
+        enonce: 'Complète le tableau en utilisant le diagramme. __Vérifie que le total est juste.__',
+        tableau: { titre: 'Récapitulatif', cases: [['Football', 35], ['Basket', 25], ['Handball', 20], ['Tennis de table', 15], ['Badminton', 15], ['Natation', 10]].map(([nom, v]) => ({ nom, rep: String(v) })), total: 120 },
+        indice: 'Les graduations vont de 5 en 5. Pour chaque barre, je lis sa hauteur sur l’axe.',
+        schema: { t: 'gd', ligne: true, doc: 'Diagramme : nombre d’élèves', infos: ['La hauteur de chaque barre', 'Les graduations : de 5 en 5'], valeur: { txt: 'Le tableau complété', unknown: true } },
+        dire: [['J’observe le diagramme : le titre, l’axe et les graduations.'], [], ['Je lis la hauteur de chaque barre et je l’écris dans le tableau.', 'Je vérifie : 35 + 25 + 20 + 15 + 15 + 10 = 120.'], []],
+        calculs: [], lecture: true, phrase: 'Le total est de {} élèves.', rep: '120', u: 'élèves',
+      },
+      {
+        source: 'Rédigé d’après la leçon 04', docs: [SPORTS], etapes: ['utiles', 'calcul', 'phrase'],
+        enonce: 'Observe le diagramme. __Combien d’élèves préfèrent le basket ou le handball ?__',
+        infosChoix: [{ txt: 'Football : 35 élèves', utile: false }, { txt: 'Basket : 25 élèves', utile: true }, { txt: 'Natation : 10 élèves', utile: false }, { txt: 'Handball : 20 élèves', utile: true }],
+        indice: 'Je lis les deux barres utiles, puis j’additionne.',
+        schema: { t: 'gd', ligne: true, doc: 'Diagramme : nombre d’élèves', infos: ['Basket : 25 élèves', 'Handball : 20 élèves'], valeur: { txt: 'Basket ou handball : ?', unknown: true } },
+        dire: [['Je cherche le total de deux catégories.'], [], ['Je lis les deux valeurs, puis je les additionne.', 'Les autres barres sont des informations inutiles ici.'], []],
+        conv: ['25', '20'], calculs: [['add', '25', '20']], phrase: '{} élèves préfèrent le basket ou le handball.', rep: '45', u: 'élèves',
+      },
+      {
+        source: 'Rédigé d’après la leçon 04', docs: [SPORTS], etapes: ['utiles', 'calcul', 'phrase'],
+        enonce: 'Observe le diagramme. __Combien d’élèves de plus préfèrent le football plutôt que la natation ?__',
+        infosChoix: [{ txt: 'Football : 35 élèves', utile: true }, { txt: 'Badminton : 15 élèves', utile: false }, { txt: 'Natation : 10 élèves', utile: true }, { txt: 'Total : 120 élèves', utile: false }],
+        indice: 'Je compare deux valeurs : je cherche l’écart.',
+        schema: { t: 'gd', ligne: true, doc: 'Diagramme : nombre d’élèves', infos: ['Football : 35 élèves', 'Natation : 10 élèves'], valeur: { txt: 'Combien de plus : ?', unknown: true } },
+        dire: [['Je compare deux valeurs : je cherche l’écart.'], [], ['Je lis les deux valeurs, puis je soustrais la petite à la grande.', 'Je vérifie : 10 + 25 = 35.'], []],
+        conv: ['35', '10'], calculs: [['sub', '35', '10']], phrase: '{} élèves de plus préfèrent le football plutôt que la natation.', rep: '25', u: 'élèves',
+      },
+    ],
+  },
+  // ───────────── Leçon 05 : probabilités ─────────────
+  5: {
+    mascotte: 'mascotte-05', interactif: true,
+    intro: 'En probabilités, on cherche à savoir quel résultat a le plus ou le moins de chances de se produire.',
+    vocabTitre: 'Vocabulaire',
+    vocab: [['Plus probable', 'a le plus de chances de se produire.'], ['Moins probable', 'a le moins de chances de se produire.'], ['Équiprobable', 'a la même chance de se produire.'], ['Possible', 'peut se produire.'], ['Impossible', 'ne peut pas se produire.'], ['Certain', 'se produira forcément.']],
+    savoir: ['On étudie une situation aléatoire.', 'Tous les résultats ne sont pas équiprobables.', 'On compare les chances de chaque résultat en comptant ou en estimant.', 'On conclut en utilisant le vocabulaire des probabilités.'],
+    relations: ['Plus il y a d’issues favorables, plus l’événement est probable.', 'Moins il y a d’issues favorables, moins l’événement est probable.'],
+    retiens: [
+      { titre: 'Schéma des probabilités', lignes: ['Observer, comparer et analyser des événements.', 'Situation → événements → probabilités → comparaison et analyse.'],
+        schema: { t: 'prob', situation: { titre: 'Urne', pions: [{ c: 'rouge', n: 4 }, { c: 'bleu', n: 2 }, { c: 'vert', n: 1 }], txt: 'Urne ou expérience aléatoire (éléments possibles)' }, evenements: [{ txt: 'Événement A', proba: 'la plus grande' }, { txt: 'Événement B', proba: 'intermédiaire' }, { txt: 'Événement C', proba: 'la plus petite' }], comparaison: { txt: 'Je compare les probabilités et je classe les événements', unknown: true } } },
+    ],
+    demarche: ['J’observe', 'Je compare', 'Je justifie', 'Je réponds'],
+    methode: ['**Observer** la situation : ce qui peut sortir.', '**Compter** (ou estimer) les issues de chaque événement.', '**Comparer** les quantités (ou les issues).', '**Justifier** son raisonnement avec le vocabulaire des probabilités.', '**Répondre** par une phrase claire.'],
+    attention: ['Plus il y a d’issues favorables, plus c’est probable !', 'Le plus probable n’est pas certain : cela peut ne pas se produire.'],
+    competences: ['J’observe attentivement la situation.', 'Je repère les informations utiles.', 'Je compare les quantités ou les issues.', 'J’utilise le vocabulaire des probabilités.', 'Je justifie ma réponse.', 'J’écris une réponse claire.'],
+    retenir: 'Observer – Comparer – Justifier, et utiliser le vocabulaire des probabilités.',
+    exemples: [
+      {
+        id: 'l05', chip: 'Billes (leçon)', source: 'Leçon 05, exemple guidé',
+        titres: ['J’observe', 'Je compare', 'Je justifie', 'Je réponds'],
+        docs: [{ type: 'urne', ordre: ['rouge', 'bleu', 'rouge', 'vert', 'rouge', 'bleu', 'rouge'] }],
+        enonce: 'Dans un sac, il y a [[4 billes rouges]], [[2 billes bleues]] et [[1 bille verte]]. __Quelle couleur de bille est la plus probable ? Et la moins probable ?__',
+        schema: { t: 'prob', situation: { titre: 'Sac', pions: [{ c: 'rouge', n: 4 }, { c: 'bleu', n: 2 }, { c: 'vert', n: 1 }] }, evenements: [{ txt: 'bille rouge', proba: '4 sur 7' }, { txt: 'bille bleue', proba: '2 sur 7' }, { txt: 'bille verte', proba: '1 sur 7' }], comparaison: { txt: 'rouge > bleue > verte', unknown: true } },
+        dire: [['J’observe la situation : il y a 7 billes dans le sac.'], ['Je compare les quantités : 4 rouges > 2 bleues > 1 verte.'], ['Une bille rouge a 4 chances sur 7 d’être tirée.', 'Une bille bleue a 2 chances sur 7 d’être tirée.', 'Une bille verte a 1 chance sur 7 d’être tirée.'], ['J’utilise le vocabulaire des probabilités.']],
+        calculs: [], phrase: 'La bille rouge est la plus probable ({} chances sur 7). La bille verte est la moins probable.', rep: '4', u: 'chances',
+      },
+      {
+        id: 'r05', chip: 'Roue', source: 'Rédigé d’après la leçon 05',
+        titres: ['J’observe', 'Je compare', 'Je justifie', 'Je réponds'],
+        docs: [{ type: 'roue', secteurs: ['jaune', 'rouge', 'jaune', 'bleu', 'jaune', 'rouge', 'jaune', 'rouge'] }],
+        enonce: 'On fait tourner la roue de la loterie. Elle a [[8 secteurs égaux]] : [[4 jaunes]], [[3 rouges]] et [[1 bleu]]. __Sur quelle couleur la flèche a-t-elle le plus de chances de s’arrêter ?__',
+        schema: { t: 'prob', situation: { titre: 'Roue', roue: ['jaune', 'rouge', 'jaune', 'bleu', 'jaune', 'rouge', 'jaune', 'rouge'], txt: '8 secteurs égaux' }, evenements: [{ txt: 'jaune', proba: '4 sur 8' }, { txt: 'rouge', proba: '3 sur 8' }, { txt: 'bleu', proba: '1 sur 8' }], comparaison: { txt: 'jaune > rouge > bleu', unknown: true } },
+        dire: [['J’observe la roue : 8 secteurs de même taille.'], ['Je compare : 4 secteurs jaunes > 3 rouges > 1 bleu.'], ['Le jaune a 4 chances sur 8 ; le rouge, 3 chances sur 8 ; le bleu, 1 chance sur 8.'], ['Je réponds avec le vocabulaire des probabilités.']],
+        calculs: [], phrase: 'La flèche a le plus de chances de s’arrêter sur le jaune : {} chances sur 8.', rep: '4', u: 'chances',
+      },
+    ],
+    jouer: [
+      PROB({ source: 'Leçon 05, à toi de jouer (exercice 50)', objet: 'billes', genre: 'f', D: 'Sac', comptes: [['rouge', 3], ['bleu', 2]], ordre: ['rouge', 'bleu', 'rouge', 'bleu', 'rouge'],
+        enonce: 'On tire une bille au hasard dans le sac. __Quel événement est le plus probable ?__', q: 'Le plus probable :', options: ['tirer une bille rouge', 'tirer une bille bleue'], bonne: 0,
+        indice: 'Je compte les billes de chaque couleur. Plus il y en a, plus c’est probable.', reponse: 'Tirer une bille rouge est le plus probable : 3 chances sur 5.' }),
+      PROB({ source: 'Rédigé d’après la leçon 05', objet: 'secteurs', genre: 'm', D: 'Roue', roue: ['vert', 'rouge', 'vert', 'jaune', 'vert', 'rouge'], comptes: [['vert', 3], ['rouge', 2], ['jaune', 1]],
+        enonce: 'On fait tourner une roue. Tous les secteurs ont la même taille. __Sur quelle couleur la flèche a-t-elle le moins de chances de s’arrêter ?__', q: 'La flèche s’arrête…', options: ['sur le vert', 'sur le rouge', 'sur le jaune'], bonne: 2,
+        indice: 'Je compte les secteurs de chaque couleur. Moins il y en a, moins c’est probable.', reponse: 'La flèche a le moins de chances de s’arrêter sur le jaune : 1 chance sur 6.' }),
+      PROB({ source: 'Rédigé d’après la leçon 05', objet: 'bonbons', genre: 'm', D: 'Bocal', comptes: [['vert', 5], ['jaune', 3], ['rouge', 2]], ordre: ['vert', 'jaune', 'rouge', 'vert', 'vert', 'jaune', 'vert', 'rouge', 'jaune', 'vert'],
+        enonce: 'Pour le goûter, la maîtresse a rempli un bocal de bonbons. On prend un bonbon au hasard. __Classe les couleurs de la plus probable à la moins probable.__', q: 'Du plus probable au moins probable :', options: ['jaune → vert → rouge', 'vert → jaune → rouge', 'rouge → jaune → vert', 'vert → rouge → jaune'], bonne: 1,
+        indice: 'Je compte les bonbons de chaque couleur, puis je les range du plus nombreux au moins nombreux.', reponse: 'Du plus probable au moins probable : vert, jaune, rouge.' }),
+    ],
+  },
+  // ───────────── Leçon 06 : problèmes algébriques ─────────────
+  6: {
+    mascotte: 'mascotte-06', interactif: true,
+    intro: 'Les problèmes algébriques utilisent des lettres pour représenter des nombres ou des résultats que l’on cherche.',
+    vocabTitre: 'Vocabulaire',
+    vocab: [['a, b', 'lettres qui représentent des nombres.'], ['x', 'le résultat que l’on cherche.'], ['Expression algébrique', 'une suite d’opérations avec des lettres et des nombres.'], ['a + b = x', 'on additionne a et b pour trouver x.'], ['a × b = x', 'on multiplie a par b pour trouver x.'], ['a − b = x', 'on soustrait b à a pour trouver x.']],
+    savoir: ['Je choisis la bonne expression algébrique.', 'Je remplace les lettres par les nombres donnés dans l’énoncé.', 'Je calcule pour trouver x.'],
+    relations: ['x est toujours le résultat que l’on cherche.'],
+    retiens: [
+      { titre: 'Schéma du problème algébrique', lignes: ['Choisir – Remplacer – Calculer : 3 étapes essentielles !', 'Les lettres → l’expression → le remplacement → x.'],
+        schema: { t: 'alg', ligne: true, lettres: [{ l: 'a', v: '2 €', sens: 'le prix d’un ticket' }, { l: 'b', v: '5', sens: 'le nombre de personnes' }], expression: 'a × b = x', remplacement: '2 × 5 = x', x: { txt: 'x = ?', unknown: true } } },
+    ],
+    demarche: ['Je choisis l’expression', 'Je remplace les lettres', 'Je calcule', 'Je réponds'],
+    methode: ['**Lire** l’énoncé : que représente chaque lettre ?', '**Choisir** l’expression algébrique qui convient.', '**Remplacer** les lettres par les nombres donnés.', '**Calculer** pour trouver x.', '**Écrire** une réponse claire, avec l’unité.'],
+    attention: ['x est toujours le résultat que l’on cherche.', 'Je vérifie que l’expression correspond bien à l’histoire.'],
+    competences: ['Je lis et je comprends l’énoncé.', 'Je choisis la bonne expression algébrique.', 'Je remplace les lettres par les nombres.', 'Je calcule pour trouver le résultat.', 'J’écris des réponses claires.'],
+    retenir: 'Dans un problème algébrique, on utilise des lettres pour représenter des nombres et on calcule pour trouver le résultat.',
+    exemples: [
+      {
+        id: 'l06', chip: 'Tickets (leçon)', source: 'Leçon 06, exemple guidé',
+        titres: ['Je choisis l’expression', 'Je remplace les lettres', 'Je calcule', 'Je réponds'],
+        enonce: 'À la fête de l’école, chaque ticket coûte [[2 €]]. [[5 personnes]] ont acheté un ticket. On note **a** le prix d’un ticket. On note **b** le nombre de personnes. __On cherche la somme d’argent gagnée par l’école.__',
+        schema: { t: 'alg', ligne: true, numeros: true, lettres: [{ l: 'a', v: '2 €', sens: 'le prix d’un ticket' }, { l: 'b', v: '5', sens: 'le nombre de personnes' }], expression: 'a × b = x', remplacement: '2 × 5 = x', x: { txt: 'x = 10', unknown: true } },
+        dire: [['Chaque personne paie un ticket : je multiplie le prix d’un ticket par le nombre de personnes.', 'Expression algébrique : **a × b = x**.'], ['Je remplace : a = 2 et b = 5.', '2 × 5 = x'], ['Je calcule : x = 10.'], ['x est le résultat que l’on cherche : je l’écris avec son unité.']],
+        calculs: [['mul', '2', '5']], phrase: 'L’école a gagné {}.', rep: '10', u: '€',
+      },
+      {
+        id: 'r06', chip: 'Trois lettres', source: 'Rédigé d’après la leçon 06',
+        titres: ['Je choisis l’expression', 'Je remplace les lettres', 'Je calcule', 'Je réponds'],
+        enonce: 'Pour une sortie, chaque élève paie [[9 €]]. [[24 élèves]] participent. Le car coûte [[120 €]] en plus. On note **a** le prix payé par un élève. On note **b** le nombre d’élèves. On note **c** le prix du car. __On cherche x, le coût total de la sortie.__',
+        schema: { t: 'alg', ligne: true, numeros: true, lettres: [{ l: 'a', v: '9 €', sens: 'le prix payé par un élève' }, { l: 'b', v: '24', sens: 'le nombre d’élèves' }, { l: 'c', v: '120 €', sens: 'le prix du car' }], expression: 'a × b + c = x', remplacement: '9 × 24 + 120 = x', x: { txt: 'x = 336', unknown: true } },
+        dire: [['Je calcule ce que paient les élèves (a × b), puis j’ajoute le prix du car (c).', 'Expression algébrique : **a × b + c = x**.'], ['Je remplace : a = 9, b = 24, c = 120.', '9 × 24 + 120 = x'], ['Je calcule d’abord la multiplication, puis l’addition.', 'x = 336'], ['Je réponds avec l’unité.']],
+        calculs: [['mul', '24', '9'], ['add', '216', '120']], phrase: 'La sortie coûte {} en tout.', rep: '336', u: '€',
+      },
+    ],
+    jouer: [
+      ALG({ source: 'Rédigé d’après la leçon 06', enonce: 'Un car transporte [[48 élèves]] par voyage. Il fait [[3 voyages]]. On note **a** le nombre d’élèves par voyage. On note **b** le nombre de voyages. __On cherche x, le nombre d’élèves transportés.__',
+        options: ['a + b = x', 'a × b = x', 'a − b = x'], bonne: 1, lettres: { a: ['48', 'le nombre d’élèves par voyage'], b: ['3', 'le nombre de voyages'] }, calculs: [['mul', '48', '3']], phrase: 'Le car a transporté {} élèves.', rep: '144', u: 'élèves' }),
+      ALG({ source: 'Rédigé d’après la leçon 06', enonce: 'Une citerne contient [[850 litres]] d’eau. Le jardinier en utilise [[175 litres]]. On note **a** la quantité d’eau au départ. On note **b** la quantité utilisée. __On cherche x, la quantité d’eau qui reste dans la citerne.__',
+        options: ['a + b = x', 'a − b = x', 'a × b = x'], bonne: 1, lettres: { a: ['850', 'la quantité d’eau au départ'], b: ['175', 'la quantité utilisée'] }, calculs: [['sub', '850', '175']], phrase: 'Il reste {} dans la citerne.', rep: '675', u: 'l' }),
+      ALG({ source: 'Rédigé d’après la leçon 06', enonce: 'Dans le bus, il y a [[32 passagers]]. À l’arrêt, [[9 passagers]] montent et [[14 passagers]] descendent. On note **a** le nombre de passagers au départ. On note **b** le nombre de passagers qui montent. On note **c** le nombre de passagers qui descendent. __On cherche x, le nombre de passagers dans le bus après l’arrêt.__',
+        options: ['a − b + c = x', 'a + b − c = x', 'a × b − c = x'], bonne: 1, lettres: { a: ['32', 'le nombre de passagers au départ'], b: ['9', 'le nombre de passagers qui montent'], c: ['14', 'le nombre de passagers qui descendent'] }, calculs: [['add', '32', '9'], ['sub', '41', '14']], phrase: 'Il y a {} passagers dans le bus après l’arrêt.', rep: '27', u: 'passagers' }),
+    ],
+  },
 };
 
 /** Textes génériques des étapes de dessin d'un schéma (exemple guidé, étape « Je modélise »). */
@@ -224,4 +475,8 @@ export const DESSIN = {
   cmp: ['Je trace la barre de la grande quantité.', 'Je trace la barre de la petite quantité, à partir du même point.', 'Je repère ce qui dépasse : c’est l’écart.', 'J’indique l’écart à trouver.'],
   tr: ['J’écris l’état initial (le départ).', 'Je dessine la transformation : une flèche, + ou −.', 'J’écris l’état final (l’arrivée).', 'Je repère la place de l’inconnue.'],
   pa: ['Je trace une barre : c’est le total à partager.', 'Je dessine les parts égales.', 'J’ajoute le reste s’il y en a un.', 'Je repère l’inconnue.'],
+  pro: ['J’écris les deux grandeurs, une par ligne.', 'Je place les données : chaque colonne associe deux quantités qui vont ensemble.', 'Je cherche le coefficient (ou le passage) d’une colonne à l’autre.', 'Je repère la valeur manquante : c’est l’inconnue.'],
+  gd: ['J’écris le document : tableau, graphique ou diagramme.', 'Je sélectionne les informations utiles.', 'Je repère la valeur recherchée : c’est l’inconnue.'],
+  prob: ['Je dessine la situation : ce qui peut sortir.', 'J’écris les événements possibles.', 'J’écris la probabilité de chaque événement.', 'Je compare les probabilités et je classe les événements.'],
+  alg: ['J’écris ce que représente chaque lettre.', 'Je choisis l’expression algébrique qui convient.', 'Je remplace les lettres par leur valeur.', 'x est le résultat que je cherche : je le hachure.'],
 };

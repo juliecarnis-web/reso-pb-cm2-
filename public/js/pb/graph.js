@@ -109,7 +109,9 @@ function roue(D) {
   return svg(400, 400, b, D.titre || 'Roue de loterie');
 }
 
-const DOCS = { bar, line, pie, table, urne, roue };
+// Document du manuel (espace enseignant) : image déchiffrée, w × h en pixels (affichée à 150 ppp au plus à l'impression).
+const img = (d) => `<img class="docimg" src="${d.src || ''}" alt="${esc(d.alt || '')}" width="${d.w || ''}" height="${d.h || ''}" data-w="${d.w || ''}" data-h="${d.h || ''}">`;
+const DOCS = { bar, line, pie, table, urne, roue, img };
 /** HTML d'un document (ou de plusieurs, côte à côte). */
 export function docHtml(docs) {
   const L = Array.isArray(docs) ? docs : [docs];

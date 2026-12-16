@@ -68,8 +68,10 @@ for (const ch of [0, 1, 2, 3, 4, 5, 6]) for (const niv of [1, 2, 3]) {
       if (P.unites) t(`${nm} : l'unité attendue est proposée`, P.unites.includes(P.u));
       t(`${nm} : phrase réponse`, phraseRep(P).includes(P.rep.replace(/\B(?=(\d{3})+(?!\d))/g, ' ').split(',')[0]));
     }
+    // ── schéma obligatoire (gestion de données, probabilités, algèbre : dans la correction) ──
+    if ([4, 5, 6].includes(ch)) t(`${nm} : schéma`, !!P.schema && P.schema.t === { 4: 'gd', 5: 'prob', 6: 'alg' }[ch] && !/undefined|NaN/.test(schemaSvg(P.schema)) && (ch === 4 || JSON.stringify(P.corr || '').includes('§SCHEMA§')));
     // ── schéma et cases à compléter ──
-    if (P.schema && P.schema.t !== 'gd') {
+    if (P.schema && !['gd', 'prob', 'alg'].includes(P.schema.t)) {
       const L = slotsOf(P.schema);
       t(`${nm} : schéma avec au moins une inconnue`, L.some((x) => x.attendu === '?'), JSON.stringify(P.schema));
       t(`${nm} : lettres des cases`, L.every((x, k) => x.lettre === 'ABCDEFGHIJ'[k]));

@@ -1118,7 +1118,59 @@ dialog.loupe::backdrop { background: rgba(0, 0, 0, .55); }
 .ppb .tin.ppin.avec-corr { grid-template-columns: minmax(0, 1fr); gap: .5em; }
 .ppb .pcorrs .corr { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .ppb .pcorrs .schema-wrap svg { width: 100%; height: auto; max-width: none; }
+.ppb .pcorrs .schemas-row .slab { font-size: 1em; }
 /* deux colonnes indépendantes : (1 je code, 3 je calcule) | (2 je modélise, 4 je réponds) */
 .ppb .pcorrs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5em; align-items: start; }
 .ppb .pcorrs .corr { grid-template-columns: minmax(0, 1fr); }
 .ppb .pcorrs { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+
+/* ═════════════ BEX : recto (énoncé en grand, cadres de travail) et verso (cahier) ═════════════ */
+.brecto .bbody { display: flex; flex-direction: column; --bz: 2; font-size: calc(14pt * var(--bz)); line-height: 1.45; }
+.brecto .bbody .xcons { font-weight: 700; margin: 0 0 .4em; }
+.brecto .btexte { margin: 0 0 .5em; }
+.brecto .bdocs { margin: 0 0 .5em; }
+.brecto .bwork { flex: 1 1 auto; min-height: 45mm; display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr auto; gap: 4mm; font-size: 14pt; }
+.brecto .bwork .xz { min-height: 0; }
+.brecto .bwork .bwide { grid-column: 1 / -1; min-height: 22mm; }
+.bverso .bschema text { font-family: 'Playwrite FR Moderne', cursive; font-weight: 300; }
+.brecto .bwork .xz span { font-size: 14pt; font-weight: 400; }
+/* Verso : pas de gras dans la cursive (elle n'en a pas : le navigateur l'épaississait) ; les nombres du schéma (ce que
+   l'élève écrit) sont détachés en bleu stylo, les légendes restent dans la couleur du schéma. */
+.bverso .bschema text, .bverso .bschema tspan { font-weight: 300 !important; stroke: none !important; }
+.bverso .bschema text[font-weight="700"] { fill: #1d3fa6; }
+
+/* ═════════════ Documents du manuel (chapitres 4 et 5) et questions (chapitres 5 et 6) ═════════════ */
+.doc-img { padding: 4px; }
+.docimg { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+.pqs, .xqs, .bqs { list-style: none; padding: 0; margin: 0 0 .5em; }
+.pqs li, .xqs li, .bqs li { margin: 0 0 .25em; }
+.ppb .pen .docs { max-width: none; }
+.ppb .tin.ppin.wide { grid-template-columns: minmax(0, 1fr); }
+/* exercice avec un document : au TNI, l'énoncé et le document à gauche, la correction (une colonne) à droite */
+/* avec la correction : le document passe en vignette à droite de l'énoncé (Z ou la loupe pour l'agrandir), la correction sur deux colonnes */
+.ppb .tin.ppin.avec-doc.avec-corr .pen { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1em; align-content: start; }
+.ppb .tin.ppin.avec-doc.avec-corr .pen > * { grid-column: 1; }
+.ppb .tin.ppin.avec-doc.avec-corr .pen > .docs { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+.ppb .pcorrs .schemas-row.pile .schema-wrap svg { max-width: 54em; }
+.ppb .pen .docimg { width: auto; height: auto; max-width: 100%; max-height: min(62vh, 26em); }
+.ppb .tin.ppin.avec-corr .pen .docimg { max-height: 8em; }
+.xpaper .xdocs .docimg { width: auto; max-height: 150mm; }
+.xzones.n1 { grid-template-columns: 1fr; }
+/* BEX recto avec un document : en haut (documents larges) ou à droite (documents hauts) */
+.brecto .bdocs .docs { display: block; max-width: none; margin: 0; }
+.brecto .bdocs .doc { border: 0; padding: 0; background: none; }
+.brecto .bdocs .docimg { max-width: none; border-radius: 0; }
+.brecto .bbody.bhaut .bdocs { flex: none; margin: 0 0 3mm; }
+.brecto .bbody.bhaut .bwork { min-height: 40mm; }
+.brecto .bbody.bcote .bwork { min-height: 60mm; }
+.brecto .bbody.bcote { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6mm; align-items: stretch; }
+.brecto .bbody.bcote .bleft { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.brecto .bbody.bcote .bdocs { margin: 0; align-self: start; }
+.brecto .bwork.n1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.brecto .bwork.n2 { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+.brecto .bqs li { margin: 0 0 .15em; }
+.brecto .bwork[hidden] { display: none; }
+.schemas-row { display: grid; gap: .6em; align-items: start; } .schemas-row.n2 { grid-template-columns: 1fr 1fr; } .schemas-row.n3 { grid-template-columns: 1fr 1fr 1fr; } .schemas-row .slab { margin: 0; font-weight: 700; }
+.schemas-row.pile { grid-template-columns: 1fr; gap: .2em; } .schemas-row.pile .schema-wrap { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .3em; }
+.corr table.tcomp, .fb table.tcomp, .istep table.tcomp { display: block; max-width: 100%; overflow-x: auto; }
+.corr > .cstep { min-width: 0; } .corr > .cstep > * { min-width: 0; max-width: 100%; }

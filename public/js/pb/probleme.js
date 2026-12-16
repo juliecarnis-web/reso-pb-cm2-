@@ -9,8 +9,9 @@ import { DESSIN } from '../content/lecons.js';
 export const ETAPES = ['Je comprends et je code', 'Je modélise', 'Je calcule et je vérifie', 'Je réponds'];
 
 /** Résultat et ligne de calcul « 860 − 423 = 437 » (division : « 23 ÷ 4 = 5 reste 3 »). */
-export function calcLine([op, a, b]) {
-  const r = calc(op, a, b);
+export function calcLine([op, a, b, ...autres]) {
+  const r = calc(op, a, b, ...autres);
+  if (autres.length) return { txt: `${[a, b, ...autres].map((x) => fmt(N(x))).join(' + ')} = ${fmt(r)}`, val: r, reste: 0n };
   const A = fmt(N(a)), B = fmt(N(b));
   if (op === 'div' && r.q) return { txt: `${A} ÷ ${B} = ${fmt(r.q)}${r.r ? ` reste ${r.r}` : ''}`, val: r.q, reste: r.r };
   return { txt: `${A} ${SIGN[op]} ${B} = ${fmt(r)}`, val: r, reste: 0n };
@@ -62,7 +63,7 @@ export function verifier(P, saisie, unite = null) {
 const lines = (arr = []) => arr.filter(Boolean).map((t) => `<p>${md(t)}</p>`).join('');
 export const calcsHtml = (P, { cw = 34 } = {}) => `<div class="calcs">${P.calculs.map((c) => {
   const L = calcLine(c);
-  return `<div class="calc1"><p class="calc-l">${typo(esc(L.txt))}</p>${poseHtml(c[0], c[1], c[2], { cw })}</div>`;
+  return `<div class="calc1"><p class="calc-l">${typo(esc(L.txt))}</p>${poseHtml(c[0], c[1], c[2], { cw, autres: c.slice(3) })}</div>`;
 }).join('')}</div>`;
 const titres = (P) => P.titres || ETAPES;
 const schemaAt = (P) => P.schemaAt ?? 1;
@@ -72,12 +73,15 @@ export const tableauHtml = (T) => `<table class="table tcomp"><thead><tr>${T.cas
 /** Bonne réponse d'un choix. */
 export const choixRep = (P) => P.choix.options[P.choix.bonne];
 
+/** Le schéma (ou les schémas côte à côte : un par situation). */
+export const schemasHtml = (P, anim = false) => (P.schemas ? `<div class="schemas-row ${P.schemas.every((S) => S.ligne) ? 'pile' : `n${P.schemas.length}`}">${P.schemas.map((S, k) => `<div class="schema-wrap"><p class="slab">${'abc'[k]}.</p>${schemaSvg(S, { anim })}</div>`).join('')}</div>` : `<div class="schema-wrap">${schemaSvg(P.schema, { anim })}</div>`);
+
 /** Les 4 étapes de la correction : [{ titre, html }]. enonce = false : sans l'énoncé codé (TNI de l'espace enseignant). */
 export function correctionEtapes(P, { anim = true, cw = 32, enonce = true } = {}) {
   const codé = enonce ? `<p class="enonce coded">${md(P.enonce)}</p>` : '';
   if (P.corr) {
     return P.corr.map(([titre, L], k) => {
-      let h = (k === 0 ? codé : '') + L.map((t) => (t === '§CALC§' ? calcsHtml(P, { cw }) : t === '§PHRASE§' ? `<p class="phrase-rep">${phraseRep(P)}</p>` : t === '§SCHEMA§' ? `<div class="schema-wrap">${schemaSvg(P.schema, { anim })}</div>` : `<p>${md(t)}</p>`)).join('');
+      let h = (k === 0 ? codé : '') + L.map((t) => (t === '§CALC§' ? calcsHtml(P, { cw }) : t === '§PHRASE§' ? `<p class="phrase-rep">${phraseRep(P)}</p>` : t === '§SCHEMA§' ? schemasHtml(P, anim) : `<p>${md(t)}</p>`)).join('');
       if (k === P.corr.length - 1 && P.choix && !P.phrase) h += `<p class="phrase-rep">${md(choixRep(P))}</p>`;
       return { titre, html: h };
     });
@@ -108,7 +112,7 @@ export function framesOf(P) {
   for (let k = 0; k < 4; k++) {
     if (k === schemaAt(P)) {
       const n = schemaSteps(P.schema);
-      for (let u = 1; u <= n; u++) F.push({ k, html: `${head(k)}<p class="bubble">${esc(u === n ? `Je repère l’inconnue : ${inconnueDe(P.schema)}. Je la hachure et j’écris « ? ».` : DESSIN[P.schema.t][u - 1])}</p><div class="schema-wrap">${schemaSvg(P.schema, { upto: u })}</div>` });
+      for (let u = 1; u <= n; u++) F.push({ k, html: `${head(k)}<p class="bubble">${esc(u === n && !['prob', 'alg', 'gd'].includes(P.schema.t) ? `Je repère l’inconnue : ${inconnueDe(P.schema)}. Je la hachure et j’écris « ? ».` : DESSIN[P.schema.t][u - 1])}</p><div class="schema-wrap">${schemaSvg(P.schema, { upto: u })}</div>` });
       F.push({ k, html: `${head(k)}${lines(d[k])}<div class="schema-wrap">${schemaSvg(P.schema)}</div>${diapo(k)}` });
     } else if (k === 2) {
       F.push({ k, html: `${head(k)}${lines((d[2] || []).slice(0, 1))}${calcsHtml(P, { cw: 40 })}${lines((d[2] || []).slice(1))}${diapo(k)}` });

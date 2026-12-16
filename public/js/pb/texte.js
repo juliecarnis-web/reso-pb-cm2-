@@ -63,20 +63,21 @@ export const fmtN = (x) => fmt(x);
 // ───── Calcul posé (statique, pour les exemples et les corrections) ─────
 const D = (s) => parseDec(s);
 /** op : 'add' | 'sub' | 'mul' | 'div' ; a, b : chaînes. Renvoie le modèle de Calcul posé. */
-export function layoutCalc(op, a, b) {
-  if (op === 'add') return layoutAdd([D(a), D(b)]);
+export function layoutCalc(op, a, b, ...autres) {
+  if (op === 'add') return layoutAdd([D(a), D(b), ...autres.map(D)]); // addition de plusieurs nombres : posée en une fois
   if (op === 'sub') return layoutSub(D(a), D(b), { method: 'cassage' });
   if (op === 'mul') return layoutMul(D(a), D(b));
   return layoutDiv(D(a), Number(D(b).m), { mode: op === 'divd' || D(a).s ? 'decimal' : 'reste' });
 }
 /** HTML d'un calcul posé complet (correction). cw : côté du carreau en px. */
-export function poseHtml(op, a, b, { cw = 34 } = {}) {
-  const L = layoutCalc(op, a, b);
+export function poseHtml(op, a, b, { cw = 34, autres = [] } = {}) {
+  const L = layoutCalc(op, a, b, ...autres);
   return `<div class="pose-box">${gridHtml(L, { mode: 'static' }).replace('style="--gw', `style="--cw:${cw}px;--gw`)}</div>`;
 }
 
 /** Résultat exact d'une opération (pour les tests et la vérification). */
-export function calc(op, a, b) {
+export function calc(op, a, b, ...autres) {
+  if (op === 'add' && autres.length) return [b, ...autres].reduce((acc, x) => calc('add', fmtPlain(acc), x), D(a));
   const A = D(a), B = D(b), s = Math.max(A.s, B.s);
   const x = scaleTo(A, s).m, y = scaleTo(B, s).m;
   if (op === 'add') return norm({ m: x + y, s });
@@ -87,6 +88,8 @@ export function calc(op, a, b) {
   const num = A.m * P10(B.s + 4), den = B.m * P10(A.s);
   return norm({ m: num / den, s: 4 });
 }
+// écriture simple d'un décimal exact { m, s } (pour enchaîner les additions)
+const fmtPlain = (x) => (typeof x === 'string' ? x : (() => { const neg = x.m < 0n, t = (neg ? -x.m : x.m).toString().padStart(x.s + 1, '0'); return (neg ? '-' : '') + (x.s ? `${t.slice(0, -x.s)},${t.slice(-x.s)}` : t); })());
 export const SIGN = { add: '+', sub: '−', mul: '×', div: '÷', divd: '÷' };
 /** Adresse d'une image de public/assets/img (dans l'aperçu en un seul fichier, l'image est incluse : globalThis.__IMG). */
 export const imgSrc = (f) => globalThis.__IMG?.[f] || `assets/img/${f}`;

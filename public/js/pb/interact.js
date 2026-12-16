@@ -72,6 +72,8 @@ export function mountProbleme(host, P, { mode = 'complet', onDone = () => {}, co
     if (S.fini) return;
     const e = step(), R = CHECK[e]();
     if (R.vide) { fb('ko', esc(R.msg)); return; }
+    // gestion de données, probabilités, algèbre : après cette étape, l'élève voit le schéma complété
+    if (['utiles', 'compter', 'remplacer'].includes(e) && P.schema) { const sv = `<p class="vnote">Mon schéma :</p><div class="schema-wrap">${schemaSvg(P.schema, { anim: true })}</div>`; R.apres = (R.apres || '') + sv; R.corr = (R.corr || '') + sv; }
     S.essais++;
     if (R.ok) {
       if (last()) return finir(S.essais === 1 ? 'ok' : 'apres', R.msg);

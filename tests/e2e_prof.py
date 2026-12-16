@@ -28,13 +28,13 @@ with sync_playwright() as p:
     pg.fill('#pw', 'mauvais-mot-de-passe'); pg.click('#pgo'); pg.wait_for_function("document.getElementById('pmsg').textContent.includes('incorrect')")
     t('mauvais mot de passe refusé', pg.locator('#plock').count() == 0)
     pg.fill('#pw', MDP); pg.click('#pgo'); pg.wait_for_selector('#plock')
-    t('bon mot de passe : espace ouvert', '30 exercices' in pg.locator('.ptop').inner_text())
+    t('bon mot de passe : espace ouvert', '70 exercices' in pg.locator('.ptop').inner_text())
     # ── Sélection ──
     pg.fill('#pnums', '00, 13, 25'); pg.click('#psel button'); t('« 00, 13, 25 »', pg.locator('#pcart li').count() == 3)
     pg.fill('#pnums', '20-23'); pg.click('#psel button'); t('« 20-23 »', pg.locator('#pcart li').count() == 7)
     pg.click('#pclear'); pg.fill('#pnums', 'ch1'); pg.click('#psel button'); t('« ch1 » : chapitre entier', pg.locator('#pcart li').count() == 10)
     pg.fill('#pnums', '45, 99'); pg.click('#psel button'); m = pg.locator('#punk').inner_text()
-    t('numéros pas encore disponibles et inconnus signalés', 'Pas encore' in m and '45' in m and 'inconnu' in m and '99' in m)
+    t('numéro inconnu signalé (45 est bien là)', 'inconnu' in m and '99' in m and pg.locator('#pcart li[data-n="45"], #pcart li:has-text("45")').count() >= 1)
     pg.click('#pclear'); pg.click('.pex[data-n="03"]'); pg.click('.pex[data-n="09"]'); pg.click('.pex[data-n="24"]')
     t('clic dans la liste', pg.locator('#pcart li').count() == 3)
     # ── Manuel ──
@@ -54,9 +54,10 @@ with sync_playwright() as p:
     # ── Aucun défilement : tous les exercices, énoncé seul et toute la correction ──
     n = pg.evaluate("globalThis.__profPlay.list.length")
     pg.keyboard.press('Escape'); pg.wait_for_selector('#plock')
-    pg.click('#pclear'); pg.fill('#pnums', 'ch0 ch1 ch2'); pg.click('#psel button'); pg.click('#pplay'); pg.wait_for_selector('.ppb')
+    pg.click('#pclear'); pg.fill('#pnums', 'ch0 ch1 ch2 ch3 ch4 ch5 ch6'); pg.click('#psel button'); pg.click('#pplay'); pg.wait_for_selector('.ppb')
     total = pg.evaluate("globalThis.__profPlay.list.length")
-    t('les 30 exercices projetables', total == 30)
+    t('les 70 exercices projetables', total == 70)
+    t('TNI : documents du manuel affichés (images déchiffrées)', pg.evaluate("(async () => { const P = globalThis.__profPlay; P.S.i = 40; P.S.shown = 0; P.draw(); await new Promise((r) => setTimeout(r, 300)); const im = document.querySelector('.pen img.docimg'); return !!im && im.complete && im.naturalWidth > 500; })()"))
     for vp in [(1920, 1080), (1366, 768)]:
         pg.set_viewport_size({'width': vp[0], 'height': vp[1]})
         for i in range(total):
@@ -72,7 +73,7 @@ with sync_playwright() as p:
     # ── Impression : jamais de correction ──
     pg.click('#pprint'); pg.wait_for_selector('#xpaper')
     paper = pg.locator('#xpaper')
-    t('impression : 30 exercices', paper.locator('.xex').count() == 30)
+    t('impression : 70 exercices', paper.locator('.xex').count() == 70)
     t('impression : aucune correction', paper.locator('.corr, .phrase-rep, .calcs, svg.schema').count() == 0 and 'Je vérifie' not in paper.inner_text())
     t('impression : énoncés sans codage', paper.locator('.code-d, .code-q').count() == 0)
     t('impression : prénom et date', 'Prénom' in paper.inner_text() and 'Date' in paper.inner_text())

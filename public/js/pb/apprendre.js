@@ -7,6 +7,8 @@ import { resGroupsHtml } from '../content/ressources.js';
 import { md, esc, typo, plain, imgSrc } from './texte.js';
 import { schemaSvg } from './schema.js';
 import { framesOf, correctionHtml, phraseForm, verifier, ETAPES } from './probleme.js';
+import { docHtml } from './graph.js';
+import { mountProbleme } from './interact.js';
 import * as store from '../store.js';
 import { HUB } from '../hub.js';
 
@@ -60,7 +62,7 @@ export function learnNotion(ctx, id) {
   // ───── 2. Ma méthode ─────
   function methode() {
     return `${head()}<section class="lesson">
-      <div class="box"><h2>Ma démarche</h2><ol class="demarche">${ETAPES.map((t, k) => `<li><span class="cnum">${k + 1}</span>${esc(t)}</li>`).join('')}</ol></div>
+      <div class="box"><h2>Ma démarche</h2><ol class="demarche">${(C.demarche || ETAPES).map((t, k) => `<li><span class="cnum">${k + 1}</span>${esc(t)}</li>`).join('')}</ol></div>
       <div class="box"><h2>Ma méthode</h2><ol class="sol">${C.methode.map((t) => `<li>${md(t)}</li>`).join('')}</ol></div>
       ${C.attention ? `<div class="box trap"><h3>Attention !</h3><ul>${C.attention.map((t) => `<li>${md(t)}</li>`).join('')}</ul></div>` : ''}
       ${C.competences ? `<div class="box idea"><h3>Mes compétences</h3><ul class="check">${C.competences.map((t) => `<li>✓ ${md(t)}</li>`).join('')}</ul></div>` : ''}
@@ -73,7 +75,7 @@ export function learnNotion(ctx, id) {
     const chips = C.exemples.length > 1 ? `<div class="chips" role="group" aria-label="Exemples">${C.exemples.map((x, k) => `<button type="button" class="chip" data-ex="${k}" aria-pressed="${k === S.ex}">${esc(x.chip)}</button>`).join('')}</div>` : '';
     const dots = `<div class="gdots" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<span class="${F[S.f].k === k ? 'on' : F[S.f].k > k ? 'done' : ''}">${k + 1}</span>`).join('')}</div>`;
     return `${head()}${chips}
-      <div class="enonce-box"><p class="enonce coded">${md(P.enonce)}</p></div>
+      <div class="enonce-box"><p class="enonce coded">${md(P.enonce)}</p></div>${P.docs ? docHtml(P.docs) : ''}
       <div class="guide-pb">${dots}<div id="frame" class="frame" aria-live="polite">${F[S.f].html}</div>
         <div class="actions gctl"><button class="btn ghost" id="fp" ${S.f ? '' : 'disabled'}>← Étape</button><span class="stepno">${S.f + 1} / ${F.length}</span><button class="btn" id="fn" ${S.f < F.length - 1 ? '' : 'disabled'}>Étape suivante →</button><button class="btn ghost" id="fa">Tout montrer</button><button class="btn ghost" id="f0">↺ Recommencer</button></div></div>
       ${nav(HUB ? 'J’ai fini ma leçon ✓' : 'À toi de jouer')}${res()}`;
@@ -85,6 +87,8 @@ export function learnNotion(ctx, id) {
       return `${head()}<div class="panel center"><p class="score">${S.score} / ${L.length}</p><p class="lead">${S.score === L.length ? 'Bravo, tous les problèmes sont réussis !' : 'Relis les corrections et entraîne-toi encore.'}</p></div>${fin()}${res()}`;
     }
     const P = L[S.j];
+    // gestion de données, probabilités, algèbre : résolution pas à pas (schéma montré à chaque étape), comme dans S'entraîner
+    if (C.interactif) return `${head()}<p class="lcount">Problème ${S.j + 1} sur ${L.length}</p><div id="ipb"></div><div id="inx"></div>${res()}`;
     return `${head()}<p class="lcount">Problème ${S.j + 1} sur ${L.length}</p>
       <div class="ex pb"><p class="ex-instr">Lis l’énoncé, fais ton schéma et ton calcul sur ton cahier, puis complète la phrase réponse.</p>
       <div class="enonce-box"><p class="enonce">${plain(P.enonce)}</p></div>
@@ -119,6 +123,15 @@ export function learnNotion(ctx, id) {
     const L = C.jouer;
     if (S.j >= L.length) return;
     const P = L[S.j];
+    if (C.interactif) {
+      mountProbleme($('#ipb'), P, { onDone: (r) => {
+        if (r.ok || r.apres) S.score++;
+        store.recordResult(id, r.ok || r.apres);
+        $('#inx').innerHTML = `<div class="actions"><span class="spacer"></span><button class="btn big" id="nx">${S.j + 1 < L.length ? 'Problème suivant →' : 'Voir mon bilan →'}</button></div>`;
+        $('#nx').addEventListener('click', () => { S.j++; draw(); });
+      } });
+      return;
+    }
     $('#hint').addEventListener('click', () => { $('#hintbox').hidden = false; });
     $('#rep')?.focus({ preventScroll: true });
     $('#f').addEventListener('submit', (e) => {

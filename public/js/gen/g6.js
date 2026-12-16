@@ -110,8 +110,9 @@ export function gen6(r, niveau, seed) {
     type: `alg-${e}`, enonce: en, etapes: ['expression', 'remplacer', 'calcul', 'phrase'],
     choix: { q: 'Choisis l’expression algébrique qui convient.', options: opts, bonne: opts.indexOf(e) },
     lettres: lettres.map((l) => ({ l, v: String(v[l]) })), expression: e,
+    schema: { t: 'alg', ligne: true, lettres: lettres.map((l) => ({ l, v: n(v[l]), sens: fill(C[`l${l}`]) })), expression: e, remplacement: `${sub}`, x: { txt: `x = ${n(x)}`, unknown: true } },
     calculs: calc.map(([op, p, q]) => [op, String(p), String(q)]), phrase: fill(C.ph), rep: String(x), u: C.u,
     indice: 'Je repère ce que représente chaque lettre, puis l’opération qui relie les nombres.',
-    corr: [['Je choisis', [`L’expression qui convient : **${e}**.`]], ['Je remplace', [lettres.map((l) => `${l} = ${n(v[l])}`).join(' ; '), sub]], ['Je calcule', ['§CALC§', `x = ${n(x)}`]], ['Je réponds', ['§PHRASE§']]],
+    corr: [['Je choisis', [`L’expression qui convient : **${e}**.`]], ['Je remplace', [lettres.map((l) => `${l} = ${n(v[l])}`).join(' ; '), sub, '§SCHEMA§']], ['Je calcule', ['§CALC§', `x = ${n(x)}`]], ['Je réponds', ['§PHRASE§']]],
   }, { niveau, ch: 6, seed });
 }

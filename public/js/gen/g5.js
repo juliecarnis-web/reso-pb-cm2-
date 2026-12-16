@@ -45,14 +45,18 @@ export function gen5(r, niveau, seed) {
   const obs = (L, tot) => [`Il y a ${tot} ${O.p} : ${L.map((x) => NB(x.c, x.n)).join(', ')}.`];
   const just = (L, tot) => L.map((x) => `${Un} ${O.s} ${A(x.c)} a ${x.n} chance${x.n > 1 ? 's' : ''} sur ${tot} d’être ${O.v === 'obtient' ? 'obtenu' : 'tiré'}${O.g === 'f' ? 'e' : ''}.`);
   const tire = `${O.v === 'obtient' ? 'obtenu' : 'tiré'}${O.g === 'f' ? 'e' : ''}`;
+  // schéma (document SCHEMA) : situation → événements → probabilités → comparaison et analyse
+  const chaine = (tri, f) => tri.map((x, k) => `${k ? (tri[k - 1].n === x.n ? ' = ' : ' > ') : ''}${f(x)}`).join('');
+  const schemaUrne = (L, tot) => { const tri = [...L].sort((a, b) => b.n - a.n); return { t: 'prob', situation: { titre: O.D, pions: L.map((x) => ({ c: x.c, n: x.n })) }, evenements: tri.map((x) => ({ txt: `${O.s} ${A(x.c)}`, proba: `${x.n} sur ${tot}` })), comparaison: { txt: chaine(tri, (x) => A(x.c)), unknown: true } }; };
+  const avecSchema = (corr, S) => corr.map(([t, L], k) => (k === 1 ? [t, [...L, '§SCHEMA§']] : [t, L]));
 
   if (kind === 'plus' || kind === 'moins' || kind === 'classer' || kind === 'chances' || kind === 'equi') {
     const k = N === 1 ? ri(r, 2, 3) : ri(r, 3, 4);
     const L = comptes(k, { max: N === 1 ? 6 : 8 });
     if (kind === 'equi') { L[1].n = L[0].n; if (L[2] && L[2].n === L[0].n) L[2].n = L[0].n + 1; if (L[3] && (L[3].n === L[0].n || L[3].n === L[2].n)) L[3].n = Math.max(L[0].n, L[2].n) + 1; }
     const tot = L.reduce((a, x) => a + x.n, 0), tri = [...L].sort((a, b) => b.n - a.n);
-    const base = { docs: [{ type: 'urne', ordre: ordre(L) }], comptes: L.map((x) => ({ c: x.c, n: x.n })) };
-    const corr = (concl) => [['J’observe', obs(L, tot)], ['Je compare', [tri.map((x) => NB(x.c, x.n)).join(kind === 'equi' ? ' ≥ ' : ' > ')]], ['Je justifie', just(L, tot)], ['Je réponds', [concl]]];
+    const base = { docs: [{ type: 'urne', ordre: ordre(L) }], comptes: L.map((x) => ({ c: x.c, n: x.n })), schema: schemaUrne(L, tot) };
+    const corr = (concl) => avecSchema([['J’observe', obs(L, tot)], ['Je compare', [chaine(tri, (x) => NB(x.c, x.n))]], ['Je justifie', just(L, tot)], ['Je réponds', [concl]]]);
     if (kind === 'plus' || kind === 'moins') {
       const bon = kind === 'plus' ? tri[0] : tri[tri.length - 1];
       const opts = L.map((x) => `${un} ${O.s} ${A(x.c)}`);
@@ -92,9 +96,10 @@ export function gen5(r, niveau, seed) {
     const M = (c) => COULEURS[c].m, MP = (c, k) => (k > 1 ? `${k} secteurs ${COULEURS[c].mpl}` : `1 secteur ${COULEURS[c].m}`);
     const opts = L.map((x) => `le ${M(x.c)}`);
     return finir({ type: 'prob-roue', docs: [{ type: 'roue', secteurs: sect }], comptes: L.map((x) => ({ c: x.c, n: x.n })), objet: 'secteurs', genre: 'm',
+      schema: { t: 'prob', situation: { titre: 'Roue', roue: sect, txt: `${n} secteurs égaux` }, evenements: tri.map((x) => ({ txt: M(x.c), proba: `${x.n} sur ${n}` })), comparaison: { txt: chaine(tri, (x) => M(x.c)), unknown: true } },
       enonce: `${ctx} Tous les secteurs ont la même taille. __Sur quelle couleur ${fl} a-t-elle le ${plus ? 'plus' : 'moins'} de chances de s’arrêter ?__`, choix: { q: `${cap(fl)} s’arrête sur…`, options: opts, bonne: L.indexOf(bon) },
       indice: 'Je compte les secteurs de chaque couleur.',
-      corr: [['J’observe', [`La roue a ${n} secteurs égaux : ${L.map((x) => MP(x.c, x.n)).join(', ')}.`]], ['Je compare', [tri.map((x) => MP(x.c, x.n)).join(' > ')]], ['Je justifie', L.map((x) => `Le ${M(x.c)} a ${x.n} chance${x.n > 1 ? 's' : ''} sur ${n}.`)], ['Je réponds', [`${cap(fl)} a le ${plus ? 'plus' : 'moins'} de chances de s’arrêter sur le ${M(bon.c)}.`]]] });
+      corr: [['J’observe', [`La roue a ${n} secteurs égaux : ${L.map((x) => MP(x.c, x.n)).join(', ')}.`]], ['Je compare', [chaine(tri, (x) => MP(x.c, x.n)), '§SCHEMA§']], ['Je justifie', L.map((x) => `Le ${M(x.c)} a ${x.n} chance${x.n > 1 ? 's' : ''} sur ${n}.`)], ['Je réponds', [`${cap(fl)} a le ${plus ? 'plus' : 'moins'} de chances de s’arrêter sur le ${M(bon.c)}.`]]] });
   }
   if (kind === 'pic') {
     const sorte = pick(r, ['possible', 'impossible', 'certain']);
@@ -107,9 +112,10 @@ export function gen5(r, niveau, seed) {
     const k = L.find((x) => x.c === c)?.n || 0;
     const ev = `${O.v === 'obtient' ? 'Obtenir' : O.v === 'prend' ? 'Prendre' : 'Tirer'} ${un} ${O.s} ${A(c)}`;
     return finir({ type: 'prob-pic', docs: [{ type: 'urne', ordre: ordre(L) }], comptes: L.map((x) => ({ c: x.c, n: x.n })),
+      schema: { t: 'prob', situation: { titre: O.D, pions: L.map((x) => ({ c: x.c, n: x.n })) }, evenements: [{ txt: `${O.s} ${A(c)}`, proba: `${k} sur ${tot}` }], comparaison: { txt: opts[bon], unknown: true } },
       enonce: `${intro}${tirer} __${ev}, c’est…__`, choix: { q: `${ev}, c’est…`, options: opts, bonne: bon },
       indice: 'Possible : peut se produire. Impossible : ne peut pas se produire. Certain : se produira forcément.',
-      corr: [['J’observe', obs(L, tot)], ['Je compare', [k ? `Il y a ${NB(c, k)} sur ${tot}.` : `Il n’y a aucun${O.g === 'f' ? 'e' : ''} ${O.s} ${A(c)} dans ${O.dans}.`]], ['Je justifie', [sorte === 'certain' ? `${O.g === 'f' ? 'Toutes les' : 'Tous les'} ${O.p} sont de cette couleur : cela se produira forcément.` : sorte === 'impossible' ? `Il n’y en a aucun${O.g === 'f' ? 'e' : ''} : cela ne peut pas se produire.` : 'Il y en a, mais il y a aussi d’autres couleurs : cela peut se produire, mais pas forcément.']], ['Je réponds', [`${ev}, c’est ${opts[bon]}.`]]] });
+      corr: [['J’observe', obs(L, tot)], ['Je compare', [k ? `Il y a ${NB(c, k)} sur ${tot}.` : `Il n’y a aucun${O.g === 'f' ? 'e' : ''} ${O.s} ${A(c)} dans ${O.dans}.`, '§SCHEMA§']], ['Je justifie', [sorte === 'certain' ? `${O.g === 'f' ? 'Toutes les' : 'Tous les'} ${O.p} sont de cette couleur : cela se produira forcément.` : sorte === 'impossible' ? `Il n’y en a aucun${O.g === 'f' ? 'e' : ''} : cela ne peut pas se produire.` : 'Il y en a, mais il y a aussi d’autres couleurs : cela peut se produire, mais pas forcément.']], ['Je réponds', [`${ev}, c’est ${opts[bon]}.`]]] });
   }
   const tot = ri(r, 6, 10), c = pick(r, CO), a = ri(r, 1, tot - 1);
   let b; do b = ri(r, 1, tot - 1); while (b === a);
@@ -119,7 +125,8 @@ export function gen5(r, niveau, seed) {
   return finir({ type: 'prob-deux', docs: [{ type: 'urne', ordre: ordre(LA), titre: `${D} A` }, { type: 'urne', ordre: ordre(LB), titre: `${D} B` }], comptes: [{ c, n: a, sac: 'A' }, { c, n: b, sac: 'B' }],
     enonce: `${intro}Il y a deux ${dpl} : chacun${fem ? 'e' : ''} contient ${tot} ${O.p}. __Dans quel${fem ? 'le' : ''} ${D.toLowerCase()} a-t-on le plus de chances d’obtenir ${un} ${O.s} ${A(c)} ?__`,
     choix: { q: 'Le plus de chances :', options: [`${D} A`, `${D} B`, 'autant dans les deux'], bonne: bon },
+    schema: { t: 'prob', situation: { txt: `${D} A et ${D} B : ${tot} ${O.p} chacun${fem ? 'e' : ''}` }, evenements: [{ txt: `${O.s} ${A(c)} : ${D} A`, proba: `${a} sur ${tot}` }, { txt: `${O.s} ${A(c)} : ${D} B`, proba: `${b} sur ${tot}` }], comparaison: { txt: a > b ? `${D} A > ${D} B` : `${D} B > ${D} A`, unknown: true } },
     indice: `Les deux contiennent le même nombre de ${O.p} : je compare le nombre de ${O.p} ${AP(c)}.`,
-    corr: [['J’observe', [`${D} A : ${NB(c, a)} sur ${tot}. ${D} B : ${NB(c, b)} sur ${tot}.`]], ['Je compare', [`${Math.max(a, b)} > ${Math.min(a, b)}`]], ['Je justifie', [`${D} A : ${a} chance${a > 1 ? 's' : ''} sur ${tot} ; ${D} B : ${b} chance${b > 1 ? 's' : ''} sur ${tot}.`]], ['Je réponds', [`On a le plus de chances d’obtenir ${un} ${O.s} ${A(c)} avec ${le}${D.toLowerCase()} ${bon ? 'B' : 'A'}.`]]] });
+    corr: [['J’observe', [`${D} A : ${NB(c, a)} sur ${tot}. ${D} B : ${NB(c, b)} sur ${tot}.`]], ['Je compare', [`${Math.max(a, b)} > ${Math.min(a, b)}`, '§SCHEMA§']], ['Je justifie', [`${D} A : ${a} chance${a > 1 ? 's' : ''} sur ${tot} ; ${D} B : ${b} chance${b > 1 ? 's' : ''} sur ${tot}.`]], ['Je réponds', [`On a le plus de chances d’obtenir ${un} ${O.s} ${A(c)} avec ${le}${D.toLowerCase()} ${bon ? 'B' : 'A'}.`]]] });
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

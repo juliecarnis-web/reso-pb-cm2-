@@ -3,7 +3,8 @@
 //   • les exercices du manuel, un par un, avec leur correction (schéma, calcul posé, phrase réponse) ;
 //   • une sélection d'exercices de chapitres différents : « 00, 13, 25 », « 20-25 », « ch1 », ou clic dans la liste ;
 //   • la projection au TNI (énoncé, puis la correction étape par étape) ;
-//   • le PDF de la sélection, prêt à imprimer, SANS correction (la correction au verso arrive avec la BEX).
+//   • le PDF de la sélection, prêt à imprimer : fiche A4 portrait SANS correction, ou banque d'exercices (BEX) en A4
+//     paysage, un exercice par feuille, avec au verso la correction écrite dans le cahier (cursive bleue sur Seyès).
 // Le contenu (prive/) est chiffré par `npm run chiffrer` dans public/prof/ ; il ne se lit qu'avec le mot de passe.
 import { unlock, resume, lock, unlocked, readJson, readBlob, remembered } from './coffre.js';
 import * as store from './store.js';
@@ -11,6 +12,9 @@ import { esc, typo, plain, md } from './pb/texte.js';
 import { docHtml } from './pb/graph.js';
 import { correctionEtapes } from './pb/probleme.js';
 import { fitCard } from './pb/classe.js';
+import { byId } from './content/notions.js';
+import { versoProbleme } from './pb/verso.js';
+import { setMeasure } from './pose/seyes.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -42,6 +46,10 @@ const chap = (ex) => DATA.CHAPITRES[chapOf(ex.n)];
 const chapLabel = (ex) => `Chapitre ${chapOf(ex.n)} · ${chap(ex).titre}`;
 const consigne = (ex) => ex.consigne || chap(ex).consigne;
 const P = (ex) => ({ ...ex, ch: Number(chapOf(ex.n)) });
+/** Questions qui suivent l'énoncé (probabilités, problèmes algébriques). */
+const qsHtml = (ex, cls = 'pqs') => (ex.qs ? `<ul class="${cls}">${ex.qs.map((q) => `<li>${typo(esc(q))}</li>`).join('')}</ul>` : '');
+/** Cadres de travail de l'élève au recto (selon le chapitre). */
+const cadres = (ex) => chap(ex).cadres || ['Mon schéma', 'Mes calculs', 'Ma phrase réponse'];
 
 // ───────────────────────── Écran principal ─────────────────────────
 export async function mountProf(ctx) {
@@ -173,9 +181,9 @@ function play(ctx, list) {
     const ex = list[S.i], E = correctionEtapes(P(ex), { anim: false, enonce: false }), n = E.length, last = S.i === list.length - 1, allShown = S.shown >= n;
     app().innerHTML = `<div class="flash pplay ppb ptni">
       <div class="ftop"><span class="logo" aria-hidden="true"></span><span class="fnotion"><b aria-hidden="true">${ex.n}</b>${esc(chapLabel(ex))}</span><span class="fcount">${S.i + 1} / ${list.length}</span></div>
-      <div class="tbox" id="pbox"><div class="tin ppin${S.shown ? ' avec-corr' : ''}">
-        <section class="pen"><p class="pconsigne">${typo(esc(consigne(ex)))}</p><div class="enonce-box"><p class="enonce${S.shown ? ' coded' : ''}">${S.shown ? md(ex.enonce) : plain(ex.enonce)}</p></div>${ex.docs ? docHtml(ex.docs) : ''}</section>
-        ${S.shown ? `<section class="pcorrs">${[[0, 2], [1, 3]].map((ks) => `<ol class="corr">${ks.filter((k) => k < S.shown).map((k) => `<li class="cstep" value="${k + 1}"><span class="cnum">${k + 1}</span><h3>${esc(E[k].titre)}</h3>${E[k].html}</li>`).join('')}</ol>`).join('')}</section>` : ''}
+      <div class="tbox" id="pbox"><div class="tin ppin${S.shown ? ' avec-corr' : ''}${ex.docs ? ' avec-doc' : ''}">
+        <section class="pen"><p class="pconsigne">${typo(esc(consigne(ex)))}</p>${ex.enonce ? `<div class="enonce-box"><p class="enonce${S.shown ? ' coded' : ''}">${S.shown ? md(ex.enonce) : plain(ex.enonce)}</p></div>` : ''}${qsHtml(ex)}${ex.docs ? docHtml(ex.docs) : ''}</section>
+        ${S.shown ? `<section class="pcorrs">${(ex.schemas ? [[0, 2, 3], [1]] : [[0, 2], [1, 3]]).map((ks) => `<ol class="corr">${ks.filter((k) => k < S.shown).map((k) => `<li class="cstep" value="${k + 1}"><span class="cnum">${k + 1}</span><h3>${esc(E[k].titre)}</h3>${E[k].html}</li>`).join('')}</ol>`).join('')}</section>` : ''}
       </div></div>
       <footer class="fctrl">
         <button class="btn ghost" data-a="prev" ${S.i === 0 ? 'disabled' : ''} title="Exercice précédent (←)">◀</button>
@@ -229,36 +237,94 @@ const framed = () => { try { return !!globalThis.__PROF && window.top !== window
 const BLOCKED = '<b>L’impression est bloquée dans l’aperçu de claude.ai</b> (protection de l’aperçu). Sur votre site, ce bouton ouvre la fenêtre d’impression. Pour essayer avant de publier : dans le terminal de VS Code, <code>npm start</code>, puis ouvrez l’adresse affichée suivie de <code>#prof</code>.';
 const PAGE_PX = 257 * 96 / 25.4; // hauteur utile d'une page A4 portrait, en pixels CSS
 
+// ───── Banque d'exercices (BEX) : A4 paysage, un exercice par feuille ; au verso, la correction écrite dans le cahier
+// (cursive bleue sur Seyès : titre rouge, schéma, calculs posés, phrase réponse — pb/verso.js).
+const MM = 96 / 25.4;
+/** Titre écrit en rouge sur la première ligne du verso : « Problèmes : {titre de la leçon} ({n°}) » (« Gestion de données » au chapitre 4). */
+export const titreCahier = (ex) => `${byId[chapOf(ex.n)]?.gd ? 'Gestion de données' : 'Problèmes'} : ${byId[chapOf(ex.n)]?.title ?? chap(ex).titre} (${ex.n})`;
+// Recto : texte le plus gros possible (jamais sous 14 pt), puis les cadres de travail dans la place qui reste.
+function fitRecto(root) {
+  const over = [];
+  root.querySelectorAll('.brecto').forEach((r) => {
+    const box = r.querySelector('.bbody'), work = r.querySelector('.bwork');
+    if (work) work.hidden = false; // la mise en page est refaite quand les polices sont prêtes : on repart des cadres
+    const im0 = box.querySelector('img.docimg[data-mm]');
+    if (im0) { im0.style.width = im0.dataset.w0 || im0.style.width; im0.style.height = im0.dataset.h0 || im0.style.height; im0.dataset.w0 = im0.style.width; im0.dataset.h0 = im0.style.height; }
+    const ok = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1;
+    // texte le plus gros possible (jamais sous 14 pt : --bz ≥ 1)
+    const ajuster = () => { let z = 2.2; box.style.setProperty('--bz', z); while (!ok() && z > 1) { z = Math.max(1, Math.round((z - 0.05) * 100) / 100); box.style.setProperty('--bz', z); } return z; };
+    let z = ajuster();
+    // sans la place pour les cadres de travail : on les enlève, et le texte reprend sa plus grande taille possible
+    if (!ok() && work) { work.hidden = true; z = ajuster(); }
+    // en dernier recours, le document rapetisse un peu (il reste net : il est alors à plus de 150 ppp)
+    const im = box.querySelector('img.docimg[data-mm]');
+    for (let k = 0; im && !ok() && k < 12; k++) { im.style.width = `${parseFloat(im.style.width) * 0.93}mm`; im.style.height = `${parseFloat(im.style.height) * 0.93}mm`; }
+    r.dataset.z = String(z);
+    r.dataset.work = String(!!work && !work.hidden);
+    if (!ok()) over.push(r.dataset.n);
+  });
+  return over;
+}
+
 export function printView(ctx, list, cfg, save) {
   const today = new Date().toLocaleDateString('fr-FR');
+  const bex = cfg.layout === 'bex';
   const head = () => `<header class="xtop"><span class="logo" aria-hidden="true"></span><div><b>Résolution de problèmes CM2</b><span>Exercices du manuel</span></div><div class="xname">Prénom : ____________________ &nbsp; Date : ____________</div></header>`;
   // Zones de travail de l'élève : je code (sur l'énoncé), je fais le schéma, je calcule, je réponds.
-  const zones = () => `<div class="xzones" aria-hidden="true"><div class="xz"><span>Mon schéma</span></div><div class="xz"><span>Mes calculs</span></div></div><div class="xlines">${'<div class="xline"></div>'.repeat(2)}</div>`;
+  const zones = (ex) => { const C = cadres(ex).filter((c) => c !== 'Ma phrase réponse'); return `<div class="xzones n${C.length}" aria-hidden="true">${C.map((c) => `<div class="xz"><span>${c}</span></div>`).join('')}</div><div class="xlines">${'<div class="xline"></div>'.repeat(2)}</div>`; };
   const exHtml = (ex) => `<article class="xex" data-n="${ex.n}">
       <header class="xh"><span class="xn">${ex.n}</span><span class="xsf">${esc(chap(ex).titre)}</span></header>
       <p class="xcons">${typo(esc(consigne(ex)))}</p>
-      <p class="xtexte">${plain(ex.enonce)}</p>${ex.docs ? `<div class="xdocs">${docHtml(ex.docs)}</div>` : ''}
-      ${cfg.lines ? zones() : ''}
+      ${ex.enonce ? `<p class="xtexte">${plain(ex.enonce)}</p>` : ''}${qsHtml(ex, 'xqs')}${ex.docs ? `<div class="xdocs">${docHtml(ex.docs)}</div>` : ''}
+      ${cfg.lines ? zones(ex) : ''}
     </article>`;
-  const body = `<section class="xsheet">${head()}${list.map(exHtml).join('')}</section>`;
+  const bexRecto = (ex) => {
+    const doc = ex.docs?.find((d) => d.type === 'img' && d.w);
+    const C = cadres(ex), work = cfg.lines ? `<div class="bwork n${C.length}" aria-hidden="true">${C.map((c) => `<div class="xz${c === 'Ma phrase réponse' ? ' bwide' : ''}"><span>${c}</span></div>`).join('')}</div>` : '';
+    const textes = `<p class="xcons">${typo(esc(consigne(ex)))}</p>${ex.enonce ? `<p class="btexte">${plain(ex.enonce)}</p>` : ''}${qsHtml(ex, 'bqs')}`;
+    let inner;
+    if (doc) {
+      // Document du manuel : le plus grand possible, jamais au-delà de 150 ppp (net à l'impression) ; en haut ou à droite, selon ce qui l'agrandit.
+      const wmm = (doc.w / 150) * 25.4, hmm = (doc.h / 150) * 25.4, W = 275, H = 168;
+      const sHaut = Math.min(1, W / wmm, (H * 0.6) / hmm), sCote = Math.min(1, (W * 0.58) / wmm, H / hmm);
+      const haut = sHaut >= sCote, sc = haut ? sHaut : sCote;
+      const im = docHtml(ex.docs).replace('<img class="docimg"', `<img class="docimg" data-mm="${(wmm * sc).toFixed(1)}" style="width:${(wmm * sc).toFixed(1)}mm;height:${(hmm * sc).toFixed(1)}mm"`);
+      inner = haut ? `<div class="bbody bhaut">${textes}<div class="bdocs">${im}</div>${work}</div>` : `<div class="bbody bcote"><div class="bleft">${textes}${work}</div><div class="bdocs">${im}</div></div>`;
+    } else inner = `<div class="bbody">${textes}${ex.docs ? `<div class="bdocs">${docHtml(ex.docs)}</div>` : ''}${work}</div>`;
+    return `<section class="bsheet brecto" data-n="${ex.n}">
+      <header class="btop"><span class="logo" aria-hidden="true"></span><b>Résolution de problèmes CM2</b><span class="bsub">Banque d’exercices · ${esc(byId[chapOf(ex.n)]?.title ?? chap(ex).titre)}</span><span class="bnum">${ex.n}</span></header>
+      ${inner}
+    </section>`;
+  };
+  let cv = null;
+  const bexVerso = (ex) => {
+    if (!cv) { cv = document.createElement('canvas').getContext('2d'); setMeasure((t, fsCar) => { cv.font = '300 100px "Playwrite FR Moderne"'; return (cv.measureText(t).width / 100) * fsCar; }); }
+    const v = versoProbleme(P(ex), titreCahier(ex));
+    return `<section class="bsheet bverso xverso" data-c="${ex.n}" data-z="${v.z}" data-over="${v.over}">
+      <header class="btop"><span class="bsub">Correction de l’exercice</span><span class="bnum">${ex.n}</span><span class="bch">${esc(chap(ex).titre)}</span></header>
+      <div class="bseyes">${v.svg}</div></section>`;
+  };
+  const body = bex ? list.map((ex) => bexRecto(ex) + bexVerso(ex)).join('') : `<section class="xsheet">${head()}${list.map(exHtml).join('')}</section>`;
   ctx.setView(`<div class="no-print pbar">
       <h1>Aperçu avant impression</h1>
-      <p class="lead">${list.length} exercice${list.length > 1 ? 's' : ''} : ${list.map((e) => e.n).join(', ')}. <b>Sans correction.</b></p>
+      <p class="lead">${list.length} exercice${list.length > 1 ? 's' : ''} : ${list.map((e) => e.n).join(', ')}. ${bex ? 'Correction au verso.' : '<b>Sans correction.</b>'}</p>
       <div class="field"><span class="lab">Mise en page</span><div class="chips">
         <button type="button" class="chip" data-g="layout" data-v="suite">Fiche A4 portrait : à la suite (sans couper un exercice)</button>
-        <button type="button" class="chip" data-g="layout" data-v="page">Fiche A4 portrait : un exercice par page</button></div></div>
-      <label class="switch"><input type="checkbox" id="xlines" ${cfg.lines ? 'checked' : ''}> Cadres « Mon schéma », « Mes calculs » et lignes pour la phrase réponse</label>
-      <p class="vnote">La banque d’exercices (A4 paysage, correction au verso en cursive sur Seyès) arrive à l’étape suivante.</p>
+        <button type="button" class="chip" data-g="layout" data-v="page">Fiche A4 portrait : un exercice par page</button>
+        <button type="button" class="chip" data-g="layout" data-v="bex">Banque d’exercices (BEX) : A4 paysage, correction au verso</button></div></div>
+      <label class="switch"><input type="checkbox" id="xlines" ${cfg.lines ? 'checked' : ''}> Cadres « Mon schéma », « Mes calculs »${bex ? ', « Ma phrase réponse » (dans la place qui reste au recto)' : ' et lignes pour la phrase réponse'}</label>
+      ${bex ? '<p class="vnote"><b>Banque d’exercices</b> : chaque exercice en grand sur une page A4 paysage ; au verso, ce que l’élève écrit dans son cahier, en cursive bleue sur papier Seyès : le titre en rouge, le schéma, les calculs posés et la phrase réponse. Imprimez en <b>recto verso, retournement sur le bord court</b>, orientation « Paysage ».</p><p class="xmsg" id="xover" hidden></p>' : ''}
       <div class="actions"><button class="btn big" id="xprint">🖨 Imprimer / Enregistrer en PDF</button><button class="btn ghost" id="xback">← Retour</button></div>
       <p class="vnote">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme imprimante pour obtenir le fichier.</p>
       <p class="xmsg" id="xmsg" role="alert"${framed() ? '' : ' hidden'}>${framed() ? BLOCKED : ''}</p>
     </div>
-    <div class="xpaper ${cfg.layout === 'page' ? 'perpage' : ''}" id="xpaper">${body}<p class="xfoot">Résolution de problèmes CM2 · ${today}</p></div>`, { title: 'Impression' });
+    <div class="xpaper ${bex ? 'bex' : cfg.layout === 'page' ? 'perpage' : ''}" id="xpaper">${body}${bex ? '' : `<p class="xfoot">Résolution de problèmes CM2 · ${today}</p>`}</div>`, { title: 'Impression' });
   ctx.mount(null);
   document.body.classList.add('printing');
+  document.body.classList.toggle('print-bex', bex);
   let ps = document.getElementById('xpagesize');
   if (!ps) { ps = document.createElement('style'); ps.id = 'xpagesize'; document.head.append(ps); }
-  ps.textContent = '@page { size: A4 portrait; margin: 10mm 10mm 12mm; }';
+  ps.textContent = bex ? '@page { size: A4 landscape; margin: 0; }' : '@page { size: A4 portrait; margin: 10mm 10mm 12mm; }';
   const re = () => printView(ctx, list, cfg, save);
   $$('[data-g="layout"]').forEach((b) => { b.setAttribute('aria-pressed', String(cfg.layout === b.dataset.v)); b.addEventListener('click', () => { cfg.layout = b.dataset.v; save(); re(); }); });
   $('#xlines').addEventListener('change', (e) => { cfg.lines = e.target.checked; save(); re(); });
@@ -268,7 +334,23 @@ export function printView(ctx, list, cfg, save) {
     const m = getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)$/);
     if (m) el.outerHTML = `<img class="logo-img" src="${m[1]}" alt="" width="54" height="40" style="width:54px;height:40px;max-width:54px;max-height:40px;object-fit:contain">`;
   });
-  requestAnimationFrame(() => { $$('.xex').forEach((x) => x.classList.toggle('xlong', x.scrollHeight > PAGE_PX)); });
+  if (bex) {
+    const layout = () => {
+      paper.style.zoom = '';
+      const r = fitRecto(paper), v = $$('.bverso[data-over="true"]', paper).map((x) => x.dataset.c);
+      paper.dataset.over = JSON.stringify({ recto: r, verso: v });
+      const m = $('#xover');
+      if (m) { const L = [...r.map((n) => `le recto de l’exercice ${n} déborde`), ...v.map((n) => `la correction de l’exercice ${n} ne tient pas sur le verso, même à la taille réelle du cahier (×1) : je vous propose un texte plus court`)]; m.hidden = !L.length; m.innerHTML = L.length ? `Attention : ${L.join(' ; ')}. Rien n’a été coupé.` : ''; }
+      const w = 297 * MM + 24; paper.style.zoom = innerWidth < w ? String(Math.max(0.3, (innerWidth - 24) / w)) : '';
+      paper.dataset.ready = '1';
+    };
+    // La cursive change la largeur du texte : versos recalculés quand la police est prête.
+    const versos = () => { $$('.bverso', paper).forEach((v) => { const ex = list.find((e) => e.n === v.dataset.c); const tmp = document.createElement('div'); tmp.innerHTML = bexVerso(ex); v.replaceWith(tmp.firstElementChild); }); layout(); };
+    layout();
+    document.fonts?.load('300 20px "Playwrite FR Moderne"').then(() => { if (document.body.contains(paper)) versos(); });
+    window.addEventListener('beforeprint', () => { if (document.body.contains(paper)) paper.style.zoom = ''; });
+    window.addEventListener('afterprint', () => { if (document.body.contains(paper)) layout(); });
+  } else requestAnimationFrame(() => { $$('.xex').forEach((x) => x.classList.toggle('xlong', x.scrollHeight > PAGE_PX)); paper.dataset.ready = '1'; });
   $('#xprint').addEventListener('click', () => {
     let fired = false;
     const on = () => { fired = true; };
@@ -279,7 +361,7 @@ export function printView(ctx, list, cfg, save) {
       if (!fired) { const m = $('#xmsg'); if (m) { m.hidden = false; m.innerHTML = BLOCKED; } }
     }, 700);
   });
-  const leave = () => { document.body.classList.remove('printing'); ps.textContent = ''; };
+  const leave = () => { document.body.classList.remove('printing', 'print-bex'); ps.textContent = ''; };
   $('#xback').addEventListener('click', () => { leave(); homeView(ctx); });
   ctx.mount({ destroy: leave });
 }

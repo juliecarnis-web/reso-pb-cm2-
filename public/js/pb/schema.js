@@ -4,7 +4,9 @@
 //  - tr  : transformation (état initial → transformation(s) → état final, dans l'ordre de l'histoire) ;
 //  - pa  : partage ou groupement (le total au-dessus, les parts égales au-dessous, le reste s'il y en a un) ;
 //  - pro : tableau de proportionnalité (deux grandeurs, des situations, flèches du coefficient) ;
-//  - gd  : gestion de données (document → informations utiles → valeur recherchée).
+//  - gd  : gestion de données (document → informations utiles → valeur recherchée) ;
+//  - prob : probabilités (situation → événements → probabilités → comparaison et analyse), document SCHEMA ;
+//  - alg : problèmes algébriques (les lettres → expression algébrique → remplacement → x), d'après l'exemple guidé de la leçon 06.
 // L'INCONNUE PEUT ÊTRE N'IMPORTE QUEL ÉLÉMENT : le tout ou une partie ; l'écart ou une des deux quantités ;
 // l'état initial, une transformation ou l'état final ; le total, la valeur d'une part, le nombre de parts ou le reste ;
 // une case du tableau. Chaque élément a son drapeau « unknown » (hachures jaunes et « ? »).
@@ -12,12 +14,14 @@
 // { anim: true } les fait apparaître l'une après l'autre (corrections).
 // blankSchema(S) : le même schéma avec des cases lettrées A, B, C… à compléter (S'entraîner, En classe).
 
+import { COULEURS } from './graph.js';
+
 const Y = '#e8a317', YI = '#7a4f00', INK = '#141414';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NB = (s) => esc(s).replace(/ /g, ' ');
 
 /** Nombre de pas de dessin d'un schéma. */
-export const schemaSteps = (S) => ({ pt: 4, cmp: 4, tr: 4, pa: 4, pro: 4, gd: 3 }[S.t] || 1);
+export const schemaSteps = (S) => ({ pt: 4, cmp: 4, tr: 4, pa: 4, pro: 4, gd: 3, prob: 4, alg: 4 }[S.t] || 1);
 
 function canvas(w, h, body, { title = 'Schéma', anim = false } = {}) {
   const defs = `<defs><pattern id="hach" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><line x1="0" y1="0" x2="0" y2="12" stroke="${Y}" stroke-width="4"/></pattern></defs>`;
@@ -41,10 +45,17 @@ function pill(x, y, t, unknown, { size = 22 } = {}) {
 }
 function box(x, y, w, h, lines, unknown, { dashed = false } = {}) {
   const fill = unknown ? 'url(#hach)' : '#fff', stroke = unknown ? Y : INK;
-  const ls = (Array.isArray(lines) ? lines : [lines]).filter((t) => t !== '' && t != null);
-  const fs = Math.max(15, Math.min(24, ((w - 10) / Math.max(...ls.map((t) => String(t).length), 1)) * 1.9));
+  let ls = (Array.isArray(lines) ? lines : [lines]).filter((t) => t !== '' && t != null);
+  const taille = (L) => ((w - 10) / Math.max(...L.map((t) => String(t).length), 1)) * 1.6; // 1.6 : la cursive du cahier est plus large qu'Andika
+  let coupe = false;
+  // une seule ligne trop longue pour la case : elle passe sur deux lignes (coupée à l'espace le plus proche du milieu)
+  if (ls.length === 1 && taille(ls) < 18 && h >= 44 && / /.test(ls[0])) {
+    const t = String(ls[0]), m = t.length / 2, sp = [...t.matchAll(/ /g)].map((x) => x.index).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0];
+    ls = [t.slice(0, sp), t.slice(sp + 1)]; coupe = true;
+  }
+  const fs = Math.max(15, Math.min(24, taille(ls), coupe ? (h - 6) / 2.3 : 99));
   const y0 = y + h / 2 - (ls.length - 1) * fs * 0.6 + fs * 0.35;
-  const txt = ls.map((t, k) => `<text x="${x + w / 2}" y="${y0 + k * fs * 1.2}" text-anchor="middle" font-size="${fs}" font-weight="${k === ls.length - 1 ? 700 : 400}" fill="${INK}" paint-order="stroke" stroke="${unknown ? '#fff' : 'none'}" stroke-width="5">${NB(t)}</text>`).join('');
+  const txt = ls.map((t, k) => `<text x="${x + w / 2}" y="${y0 + k * fs * 1.2}" text-anchor="middle" font-size="${fs}" font-weight="${k === ls.length - 1 || coupe ? 700 : 400}" fill="${INK}" paint-order="stroke" stroke="${unknown ? '#fff' : 'none'}" stroke-width="5">${NB(t)}</text>`).join('');
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${unknown ? 3 : 2.5}"${dashed || unknown ? ' stroke-dasharray="9 6"' : ''} rx="2"/>${txt}`;
 }
 function widths(vals, W, min = 0.2) {
@@ -163,6 +174,7 @@ function pro(S, upto) {
 
 // ───── Gestion de données ─────  S = { t:'gd', doc, infos:[txt], valeur:{ txt, unknown } }
 function gd(S, upto) {
+  if (S.ligne) return gdLigne(S, upto);
   const X = 120, W = 560;
   let y = 10, body = '';
   body += g(1, label(400, y + 20, 'DONNÉES', { size: 19 }) + box(X, y + 30, W, 52, [S.doc || 'Tableau – Graphique – Diagramme']), upto);
@@ -174,7 +186,103 @@ function gd(S, upto) {
   return canvas(800, y + 104, body, { title: S.title || 'Schéma de gestion de données' });
 }
 
-const DRAW = { pt, cmp, tr, pa, pro, gd };
+// ───── Probabilités ─────
+// S = { t:'prob', situation:{ titre?, pions?:[{ c, n }], roue?:[c…], cartes?:[c…], txt? }, evenements:[{ txt, proba }], comparaison:{ txt, unknown } }
+// Comme le document SCHEMA : SITUATION (l'urne ou l'expérience) → ÉVÉNEMENTS → probabilité de chacun → COMPARAISON ET ANALYSE.
+const fleche = (x, y0, y1) => `<path d="M${x} ${y0} L${x} ${y1 - 8}" stroke="${Y}" stroke-width="4"/><path d="M${x - 8} ${y1 - 12} L${x} ${y1} L${x + 8} ${y1 - 12} z" fill="${Y}"/>`;
+function dessinSituation(st, X, y, W, h) {
+  let out = `<rect x="${X}" y="${y}" width="${W}" height="${h}" fill="#fff" stroke="${INK}" stroke-width="2.5" rx="8"/>`;
+  const col = (c) => COULEURS[c]?.c || { noir: '#222', blanc: '#fff' }[c] || c;
+  const tx = st.txt ? String(st.txt) : '';
+  const zoneH = tx ? h - 40 : h, cy = y + zoneH / 2 + (st.titre ? 10 : 0);
+  if (st.titre) out += label(X + 14, y + 28, st.titre, { size: 22, color: INK, anchor: 'start' });
+  if (st.roue) {
+    const n = st.roue.length, R = Math.min(zoneH / 2 - 18, 56), cx = X + W / 2;
+    out += st.roue.map((c, k) => { const a0 = (k / n) * 2 * Math.PI - Math.PI / 2, a1 = ((k + 1) / n) * 2 * Math.PI - Math.PI / 2; return `<path d="M${cx} ${cy} L${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)} A${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)} z" fill="${col(c)}" stroke="#fff" stroke-width="2"/>`; }).join('');
+    out += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2"/><path d="M${cx - 8} ${cy - R - 14} h16 l-8 14 z" fill="${INK}"/>`;
+  } else if (st.pions || st.cartes) {
+    const L = st.cartes ? st.cartes : st.pions.flatMap((p) => Array(p.n).fill(p.c));
+    const r = L.length > 18 ? 11 : 14, pas = 2 * r + 6, x0 = X + (st.titre ? 90 : 20), usable = W - (x0 - X) - 20;
+    const parLigne = Math.max(1, Math.floor(usable / pas)), lignes = Math.ceil(L.length / parLigne);
+    const yStart = cy - ((lignes - 1) * pas) / 2;
+    out += L.map((c, k) => {
+      const i = Math.floor(k / parLigne), j = k % parLigne, nl = Math.min(parLigne, L.length - i * parLigne);
+      const xx = X + (st.titre ? 90 : 0) + (usable + 40 - nl * pas) / 2 + j * pas + pas / 2 - (st.titre ? 0 : 10), yy = yStart + i * pas;
+      return st.cartes ? `<rect x="${xx - r * 0.75}" y="${yy - r}" width="${r * 1.5}" height="${r * 2}" rx="3" fill="${col(c)}" stroke="${INK}" stroke-width="1.5"/>`
+        : `<circle cx="${xx}" cy="${yy}" r="${r}" fill="${col(c)}" stroke="${INK}" stroke-width="1.5"/>`;
+    }).join('');
+  }
+  if (tx) out += box(X + 10, y + h - (st.roue || st.pions || st.cartes ? 42 : h - 10) + (st.titre && !(st.roue || st.pions || st.cartes) ? 16 : 0), W - 20, (st.roue || st.pions || st.cartes ? 34 : h - 20) - (st.titre && !(st.roue || st.pions || st.cartes) ? 16 : 0), W < 400 ? tx.split(/, /).map((t, k, a) => t + (k < a.length - 1 ? ',' : '')) : [tx], false).replace(/<rect[^>]*\/>/, '');
+  return out;
+}
+function prob(S, upto) {
+  if (S.ligne) return probLigne(S, upto);
+  const X = 40, W = 720, E = S.evenements, n = E.length, gap = 14, w = (W - (n - 1) * gap) / n;
+  const sit = S.situation, hS = sit.pions || sit.roue || sit.cartes ? (sit.txt ? 170 : 140) : 90;
+  let y = 8, body = '';
+  body += g(1, label(400, y + 22, 'SITUATION', { size: 22 }) + dessinSituation(sit, X, y + 34, W, hS), upto);
+  y += 34 + hS + 6;
+  body += g(2, fleche(400, y, y + 26) + label(400, y + 56, 'ÉVÉNEMENTS', { size: 22 }) + E.map((e, k) => box(X + k * (w + gap), y + 68, w, 58, [e.txt], false)).join(''), upto);
+  y += 68 + 58;
+  body += g(3, E.map((e, k) => fleche(X + k * (w + gap) + w / 2, y + 4, y + 32) + box(X + k * (w + gap), y + 34, w, 54, [].concat(e.proba).join(' '), false)).join(''), upto);
+  y += 34 + 54 + 8;
+  body += g(4, fleche(400, y, y + 26) + label(400, y + 56, 'COMPARAISON ET ANALYSE', { size: 22 }) + box(X, y + 68, W, 64, [shown(S.comparaison)], S.comparaison.unknown !== false), upto);
+  return canvas(800, y + 68 + 64 + 8, body, { title: S.title || 'Schéma de probabilités' });
+}
+
+// Variante en bande (plusieurs situations a, b, c l'une sous l'autre) : SITUATION → ÉVÉNEMENTS (et probabilités) → COMPARAISON.
+function probLigne(S, upto) {
+  const E = S.evenements, n = E.length, H = 176, top = 42;
+  const sx = 8, sw = 230, ex = 290, ew = 300, gap = 8, w = (ew - (n - 1) * gap) / n, cx = 650, cw = 142;
+  let body = '';
+  body += g(1, label(sx + sw / 2, 24, 'SITUATION', { size: 20 }) + dessinSituation({ ...S.situation, txt: S.situation.roue ? '' : S.situation.txt }, sx, top, sw, H - top - 4), upto);
+  const hfl = (x0, x1, y) => `<path d="M${x0} ${y} L${x1 - 8} ${y}" stroke="${Y}" stroke-width="4"/><path d="M${x1 - 12} ${y - 8} L${x1} ${y} L${x1 - 12} ${y + 8} z" fill="${Y}"/>`;
+  body += g(2, hfl(sx + sw + 6, ex - 6, top + 60) + label(ex + ew / 2, 24, 'ÉVÉNEMENTS', { size: 20 }) + E.map((e, k) => box(ex + k * (w + gap), top, w, 52, [e.court || e.txt], false)).join(''), upto);
+  body += g(3, E.map((e, k) => fleche(ex + k * (w + gap) + w / 2, top + 56, top + 76) + box(ex + k * (w + gap), top + 78, w, 50, [].concat(e.proba), false)).join(''), upto);
+  const comp = shown(S.comparaison) === 'équiprobables' ? ['équi-', 'probables'] : shown(S.comparaison).split(/ (?=[>=] )/);
+  body += g(4, hfl(ex + ew + 6, cx - 6, top + 60) + label(cx + cw / 2, 14, 'COMPARAISON', { size: 18 }) + label(cx + cw / 2, 36, 'ET ANALYSE', { size: 18 }) + box(cx, top, cw, H - top - 4, comp, S.comparaison.unknown !== false), upto);
+  return canvas(800, H + 4, body, { title: S.title || 'Schéma de probabilités' });
+}
+
+// ───── Problèmes algébriques ─────
+// S = { t:'alg', lettres:[{ l, v, sens }], expression, remplacement, x:{ txt, unknown } }
+// Les trois étapes de la leçon (choisir, remplacer, calculer) : LES LETTRES → EXPRESSION ALGÉBRIQUE → REMPLACEMENT → x.
+function alg(S, upto) {
+  if (S.ligne) return algLigne(S, upto);
+  const X = 60, W = 680;
+  let y = 8, body = '';
+  body += g(1, label(400, y + 22, 'LES LETTRES', { size: 22 }) + S.lettres.map((L, k) => box(X, y + 36 + k * 56, W, 46, [`${L.l} = ${L.v} : ${L.sens}`], false)).join(''), upto);
+  y += 36 + S.lettres.length * 56;
+  body += g(2, fleche(400, y, y + 26) + label(400, y + 56, `${S.numeros ? 'a. ' : ''}EXPRESSION ALGÉBRIQUE`, { size: 22 }) + box(X + 150, y + 68, W - 300, 54, [S.expression], false), upto);
+  y += 68 + 54 + 6;
+  body += g(3, fleche(400, y, y + 26) + label(400, y + 56, `${S.numeros ? 'b. ' : ''}REMPLACEMENT`, { size: 22 }) + box(X + 150, y + 68, W - 300, 54, [S.remplacement], false), upto);
+  y += 68 + 54 + 6;
+  body += g(4, fleche(400, y, y + 26) + label(400, y + 56, `${S.numeros ? 'c. ' : ''}CALCUL : x, CE QUE JE CHERCHE`, { size: 22 }) + box(X + 150, y + 68, W - 300, 54, [shown(S.x)], S.x.unknown !== false), upto);
+  return canvas(800, y + 68 + 54 + 8, body, { title: S.title || 'Schéma du problème algébrique' });
+}
+
+// Variantes en largeur (TNI, cahier) : moins hautes, les légendes restent grandes.
+const hfleche = (x0, x1, y) => `<path d="M${x0} ${y} L${x1 - 8} ${y}" stroke="${Y}" stroke-width="4"/><path d="M${x1 - 12} ${y - 8} L${x1} ${y} L${x1 - 12} ${y + 8} z" fill="${Y}"/>`;
+const motsEn = (t, n) => { const m = String(t).split(' '), L = []; let cur = ''; for (const x of m) { if (cur && (cur + ' ' + x).length > n) { L.push(cur); cur = x; } else cur = cur ? `${cur} ${x}` : x; } if (cur) L.push(cur); return L; };
+function gdLigne(S, upto) {
+  const top = 34, n = S.infos.length, bh = 58, gap = 8, H = Math.max(n * (bh + gap) - gap, 120);
+  const dx = 6, dw = 170, ix = 216, iw = 380, vx = 642, vw = 152;
+  let body = g(1, label(dx + dw / 2, 22, 'DONNÉES', { size: 20 }) + box(dx, top, dw, H, motsEn(S.doc || 'Tableau – Graphique – Diagramme', 13), false), upto);
+  body += g(2, hfleche(dx + dw + 4, ix - 4, top + H / 2) + label(ix + iw / 2, 22, 'INFORMATIONS UTILES', { size: 20 }) + S.infos.map((t, k) => box(ix, top + k * (bh + gap), iw, bh, [t], false)).join(''), upto);
+  body += g(3, hfleche(ix + iw + 4, vx - 4, top + H / 2) + label(vx + vw / 2, 22, 'VALEUR CHERCHÉE', { size: 18 }) + box(vx, top, vw, H, shown(S.valeur).split(/ · /).flatMap((t) => motsEn(t, 12)), S.valeur.unknown !== false), upto);
+  return canvas(800, top + H + 6, body, { title: S.title || 'Schéma de gestion de données' });
+}
+function algLigne(S, upto) {
+  const top = 34, n = S.lettres.length, bh = 50, gap = 8;
+  let body = g(1, label(400, 22, 'LES LETTRES', { size: 20 }) + S.lettres.map((L, k) => box(60, top + k * (bh + gap), 680, bh, [`${L.l} = ${L.v} : ${L.sens}`], false)).join(''), upto);
+  const y = top + n * (bh + gap) + 34, w = 220, xs = [10, 290, 570];
+  body += g(2, fleche(400, y - 34, y - 6) + label(xs[0] + w / 2, y + 16, `${S.numeros ? 'a. ' : ''}EXPRESSION`, { size: 18 }) + box(xs[0], y + 26, w, 56, [S.expression], false), upto);
+  body += g(3, hfleche(xs[0] + w + 6, xs[1] - 6, y + 54) + label(xs[1] + w / 2, y + 16, `${S.numeros ? 'b. ' : ''}REMPLACEMENT`, { size: 18 }) + box(xs[1], y + 26, w, 56, [S.remplacement], false), upto);
+  body += g(4, hfleche(xs[1] + w + 6, xs[2] - 6, y + 54) + label(xs[2] + w / 2, y + 16, `${S.numeros ? 'c. ' : ''}CALCUL DE x`, { size: 18 }) + box(xs[2], y + 26, w, 56, [shown(S.x)], S.x.unknown !== false), upto);
+  return canvas(800, y + 26 + 56 + 6, body, { title: S.title || 'Schéma du problème algébrique' });
+}
+
+const DRAW = { pt, cmp, tr, pa, pro, gd, prob, alg };
 /** SVG du schéma. upto : dernière étape dessinée (null = tout). anim : apparition progressive. */
 export function schemaSvg(S, { upto = null, anim = false } = {}) {
   return DRAW[S.t](S, upto, anim).replace('class="schema"', anim ? 'class="schema anim"' : 'class="schema"');
@@ -187,6 +295,8 @@ export function inconnueDe(S) {
   if (S.t === 'tr') { const k = S.etats.findIndex((e) => e.unknown); return k === 0 ? 'l’état initial' : k > 0 ? 'l’état final' : 'la transformation'; }
   if (S.t === 'pa') return S.total.unknown ? 'le total' : S.nUnknown ? 'le nombre de parts' : S.part.unknown ? 'la valeur d’une part' : 'le reste';
   if (S.t === 'pro') return 'une valeur manquante du tableau';
+  if (S.t === 'prob') return 'la comparaison : je classe les événements';
+  if (S.t === 'alg') return 'x, le résultat que je cherche';
   return 'la valeur recherchée';
 }
 
