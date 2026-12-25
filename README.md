@@ -373,3 +373,9 @@ Les choix proposés sont **appliqués** en attendant votre réponse.
 - Sans le mot de passe, `public/prof/*.bin` est illisible, même pour qui connaît l'adresse des fichiers.
 - Le zip livré contient `prive/` mais jamais `public/prof/` ni `dist/` : c'est vous qui chiffrez, sur votre Mac. L'aperçu publié utilise un mot de passe de test.
 - Pour changer de mot de passe : relancer `npm run chiffrer`, puis `git add . && git commit -m "Nouveau mot de passe" && git push`.
+
+## Pont avec « Dans ma classe ! »
+Trois changements seulement : `public/js/pont-prof.js` (commun à toutes les applis), `public/js/pont-appli.js` (propre à cette appli) et une ligne d'import dans `public/js/app.js`.
+Le pont est inactif quand l'appli est ouverte normalement. Il n'obéit qu'à l'adresse écrite dans `ORIGINES` (`pont-prof.js`), et ne donne les exercices qu'avec le mot de passe de l'espace enseignant, qui n'est enregistré nulle part.
+La fiche (PDF, modelage) et la projection d'un exercice sont celles de l'appli : le pont utilise ses boutons « Préparer le PDF » et « Projeter au TNI » (`#pprint`, `#pplay`) et la classe `.xex`. Garder ces noms si `prof.js` change.
+Tests : `node tests/pont.mjs`.

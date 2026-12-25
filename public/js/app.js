@@ -9,6 +9,7 @@ import { mountClasse } from './pb/classe.js';
 import { reviseSetup, runQcm } from './pb/reviser.js';
 import { mountProf } from './prof.js';
 import { HUB, hubSend, hubDoneHtml, hubCatalogue } from './hub.js';
+import { PONT } from './pont-prof.js'; // pont avec « Dans ma classe ! » : inactif hors de ce site
 import * as store from './store.js';
 
 const app = document.getElementById('app');
